@@ -5,6 +5,7 @@ Acesse:  http://localhost:5000
 """
 import json
 import sqlite3
+import unicodedata
 import os
 import secrets
 from pathlib import Path
@@ -81,11 +82,20 @@ def validate_admin_csrf():
 
 # ── Banco de Dados ────────────────────────────────────────────────────────────
 
+def normalize_search(value):
+    if not value:
+        return ""
+    return "".join(
+        char for char in unicodedata.normalize("NFD", value.casefold())
+        if not unicodedata.combining(char)
+    )
+
 def get_db():
     if "db" not in g:
         DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         g.db = sqlite3.connect(DB_PATH, detect_types=sqlite3.PARSE_DECLTYPES, timeout=30)
         g.db.row_factory = sqlite3.Row
+        g.db.create_function('normalize_search', 1, normalize_search, deterministic=True)
         g.db.execute("PRAGMA foreign_keys = ON")
         g.db.execute("PRAGMA journal_mode = WAL")
     return g.db
@@ -458,11 +468,11 @@ def api_ervas():
         params.append(cat)
     if q:
         sql += """ AND (
-            lower(name) LIKE ? OR lower(sci) LIKE ? OR lower(desc) LIKE ? OR
-            lower(spiritual) LIKE ? OR lower(bath_uses) LIKE ? OR
-            lower(tea_uses) LIKE ? OR lower(orixas) LIKE ?
+            normalize_search(name) LIKE ? OR normalize_search(sci) LIKE ? OR normalize_search(desc) LIKE ? OR
+            normalize_search(spiritual) LIKE ? OR normalize_search(bath_uses) LIKE ? OR
+            normalize_search(tea_uses) LIKE ? OR normalize_search(orixas) LIKE ?
         )"""
-        like = f"%{q}%"
+        like = f"%{normalize_search(q)}%"
         params.extend([like] * 7)
 
     sql += " ORDER BY name"
