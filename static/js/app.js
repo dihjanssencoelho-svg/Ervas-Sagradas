@@ -218,7 +218,7 @@ function renderHerbs(herbs) {
     if (cb) cb.addEventListener('change', () => toggleHerbSelection(id, herbs));
 
     card.addEventListener('click', e => {
-      if (e.target.closest('.card-select, .image-credit')) return;
+      if (e.target.closest('.card-select, .image-credit, .detail-link')) return;
       openModal(id);
     });
     card.addEventListener('keydown', e => {
@@ -273,6 +273,7 @@ function herbCardHTML(h) {
         <span class="orixas-text">${escHtml((h.orixas||[]).join(', '))}</span>
       </div>
       <span class="tag badge-cat">${escHtml(categoryLabel(h.cat))}</span>
+      <a class="detail-link" href="/ervas/${h.id}">Ver ficha completa <span aria-hidden="true">→</span></a>
     </div>
   </article>`;
 }
