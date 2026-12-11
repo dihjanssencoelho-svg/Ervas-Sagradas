@@ -21,6 +21,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR   = Path(__file__).parent
 DB_PATH    = Path(os.environ.get("DATABASE_PATH", str(BASE_DIR / "ervas.db"))).expanduser()
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 SECRET_KEY = os.environ.get("SECRET_KEY")
 APP_ENV = os.environ.get("APP_ENV", "development").lower()
 LOCAL_ADMIN_CONFIG = BASE_DIR / "instance" / "admin_credentials.json"
@@ -90,7 +91,34 @@ def normalize_search(value):
         if not unicodedata.combining(char)
     )
 
+class PostgresCatalog:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, params=()):
+        return self.connection.execute(query.replace("?", "%s"), params)
+
+    def commit(self):
+        self.connection.commit()
+
+    def close(self):
+        self.connection.close()
+
+
 def get_db():
+    if "db" not in g and DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        connection = psycopg.connect(
+            DATABASE_URL, row_factory=dict_row, connect_timeout=8, sslmode="require"
+        )
+        try:
+            connection.execute("SET search_path TO pg_catalog, ervas_catalogo")
+        except Exception:
+            connection.close()
+            raise
+        g.db = PostgresCatalog(connection)
     if "db" not in g:
         DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         g.db = sqlite3.connect(DB_PATH, detect_types=sqlite3.PARSE_DECLTYPES, timeout=30)
@@ -384,7 +412,7 @@ def _seed_herbs(db):
     for h in herbs:
         db.execute("""
             INSERT INTO ervas
-              (name,sci,emoji,temp,elem,cat,desc,spiritual,
+              (name,sci,emoji,temp,elem,cat,"desc",spiritual,
                bath_uses,tea_uses,can_fumigate,fumig,orixas,colors,
                compat,incompat,preparo,img_url,recommended,is_custom)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)
@@ -426,12 +454,14 @@ def public_herb_dict(row):
     return row_to_dict(row)
 
 def get_stats(db):
-    rows = db.execute("""
+    bath_count = "jsonb_array_length(bath_uses::jsonb)" if DATABASE_URL else "json_array_length(bath_uses)"
+    tea_count = "jsonb_array_length(tea_uses::jsonb)" if DATABASE_URL else "json_array_length(tea_uses)"
+    rows = db.execute(f"""
         SELECT
           COUNT(*)                                          AS total,
           SUM(CASE WHEN can_fumigate = 1 THEN 1 ELSE 0 END) AS defumacao,
-          SUM(CASE WHEN json_array_length(bath_uses) > 0 THEN 1 ELSE 0 END) AS banho,
-          SUM(CASE WHEN json_array_length(tea_uses)  > 0 THEN 1 ELSE 0 END) AS cha
+          SUM(CASE WHEN {bath_count} > 0 THEN 1 ELSE 0 END) AS banho,
+          SUM(CASE WHEN {tea_count}  > 0 THEN 1 ELSE 0 END) AS cha
         FROM ervas
     """).fetchone()
     return dict(rows) if rows else {"total":0,"defumacao":0,"banho":0,"cha":0}
@@ -468,7 +498,7 @@ def api_ervas():
         params.append(cat)
     if q:
         sql += """ AND (
-            normalize_search(name) LIKE ? OR normalize_search(sci) LIKE ? OR normalize_search(desc) LIKE ? OR
+            normalize_search(name) LIKE ? OR normalize_search(sci) LIKE ? OR normalize_search("desc") LIKE ? OR
             normalize_search(spiritual) LIKE ? OR normalize_search(bath_uses) LIKE ? OR
             normalize_search(tea_uses) LIKE ? OR normalize_search(orixas) LIKE ?
         )"""
@@ -666,7 +696,7 @@ def admin_editar(herb_id):
 
         db.execute("""
             UPDATE ervas SET
-              name=?,sci=?,emoji=?,temp=?,elem=?,cat=?,desc=?,spiritual=?,
+              name=?,sci=?,emoji=?,temp=?,elem=?,cat=?,"desc"=?,spiritual=?,
               bath_uses=?,tea_uses=?,can_fumigate=?,fumig=?,orixas=?,
               compat=?,incompat=?,preparo=?,img_url=?,recommended=?,contraindications=?,medical_sources=?
             WHERE id=?
@@ -2001,7 +2031,8 @@ def _get_seed_data():
 # ── Inicialização e execução ──────────────────────────────────────────────────
 
 # Também executado quando o módulo é carregado pelo Gunicorn.
-init_db()
+if not DATABASE_URL:
+    init_db()
 
 if __name__ == "__main__":
     run_port = int(os.environ.get("PORT", "5000"))
