@@ -813,3 +813,11 @@ body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans
   .modal-image .modal-photo img { max-height:210px; }
   .modal-photo figcaption { font-size:.74rem; }
 }
+
+/* Mantém as duas imagens e seus créditos visíveis no mesmo enquadramento */
+.modal-image.has-image-pair { max-height:min(68vh,500px); }
+.modal-image .modal-photo img { max-height:170px; }
+@media(max-width:600px) {
+  .modal-image.has-image-pair { max-height:min(68vh,500px); }
+  .modal-image .modal-photo img { max-height:150px; }
+}
