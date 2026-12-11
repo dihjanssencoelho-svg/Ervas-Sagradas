@@ -41,7 +41,7 @@ set img_url = 'https://commons.wikimedia.org/wiki/Special:FilePath/%C3%81rbol_de
 where id = 123 and sci = 'Citrus × limon';
 
 update ervas_catalogo.ervas
-set img_url = 'https://commons.wikimedia.org/wiki/Special:FilePath/Young_Orange_Tree_with_Green_Leaves_%28Citrus_%C3%97_sinensis%29.jpg?width=1280',
+set img_url = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Young_Orange_Tree_with_Green_Leaves_%28Citrus_%C3%97_sinensis%29.jpg/960px-Young_Orange_Tree_with_Green_Leaves_%28Citrus_%C3%97_sinensis%29.jpg',
     img_credit = 'Johnnybam · CC BY-SA 4.0',
     img_leaf_url = 'https://commons.wikimedia.org/wiki/Special:FilePath/Citrus-sinensis-follaje.jpg?width=1280',
     img_leaf_credit = 'Luis Fernández García · CC BY-SA 2.5 ES',
