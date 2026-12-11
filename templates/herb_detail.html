@@ -27,7 +27,7 @@
     {% if herb.tea_uses %}<article class="detail-section"><h2>Registros culturais relacionados a chá</h2><p>{{ herb.tea_uses|join(', ') }}</p></article>{% endif %}
     {% if herb.can_fumigate and herb.fumig %}<article class="detail-section"><h2>Registro de defumação</h2><p>{{ herb.fumig }}</p></article>{% endif %}
     <article class="detail-section"><h2>Limites e segurança</h2><p>{{ herb.contraindications or 'Não avaliadas individualmente. Não presumir segurança para ingestão ou uso tópico.' }}</p></article>
-    <article class="detail-section"><h2>Fontes cadastradas</h2><p class="source-text">{{ herb.medical_sources or 'Ainda não há referência específica revisada para esta espécie.' }}</p></article>
+    <article class="detail-section"><h2>Fontes cadastradas</h2><p class="source-text">{% for part in (herb.medical_sources or 'Ainda não há referência específica revisada para esta espécie.').split() %}{% if part.startswith('https://') %}<a href="{{ part.rstrip('.,') }}" target="_blank" rel="noopener noreferrer">{{ part.rstrip('.,') }}</a>{% else %}{{ part }}{% endif %} {% endfor %}</p></article>
   </section>
   <p class="detail-note">As associações culturais registradas podem variar entre comunidades. Esta ficha é informativa e não substitui orientação profissional de saúde.</p>
 </main>
