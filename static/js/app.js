@@ -549,7 +549,7 @@ function commonsFilePageUrl(imageUrl) {
       return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(filename);
     }
     if (image.hostname !== 'upload.wikimedia.org') return '';
-    const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/^\\d+px-/, '').replace(/ /g, '_');
+    const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/^\d+px-/, '').replace(/ /g, '_');
     return `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename)}`;
   } catch (_) {
     return '';
