@@ -3,9 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Enciclopédia local de ervas sagradas com imagens e usos para banhos, defumações e chás.">
-  <title>{% block title %}Enciclopédia das Ervas Sagradas{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=5) }}">
+  <meta name="description" content="Um catálogo botânico e cultural para conhecer ervas, seus nomes, histórias, tradições e fontes.">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>{% block title %}Ervas Sagradas · Catálogo botânico e cultural{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css', v=6) }}">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -15,29 +19,31 @@
 </head>
 <body>
   <div class="app-shell">
-
     <header class="app-header">
-      <div class="brand">
-        <div class="brand-mark">🌿</div>
-        <div>
-          <div class="brand-title">Enciclopédia das Ervas</div>
-          <div class="brand-subtitle">Plantas, cascas, raízes, resinas, chás e defumações</div>
-        </div>
-      </div>
+      <a class="brand" href="{{ url_for('index') }}" aria-label="Ervas Sagradas, página inicial">
+        <span class="brand-mark" aria-hidden="true">❧</span>
+        <span class="brand-copy">
+          <span class="brand-title">Ervas Sagradas</span>
+          <span class="brand-subtitle">Catálogo botânico e cultural</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="{{ url_for('index') }}#inicio">Início</a>
+        <a href="{{ url_for('index') }}#catalogo">Catálogo</a>
+        <a href="{{ url_for('index') }}#tradicoes">Tradições</a>
+        <a href="{{ url_for('index') }}#sobre">Sobre</a>
+      </nav>
       <div class="header-actions">
-        <div class="button-group">
-          {% if admin_authenticated %}
-          <a href="{{ url_for('admin') }}" class="action-btn {% if request.endpoint and 'admin' in request.endpoint %}active{% endif %}">⚙️ Admin</a>
-          <a href="{{ url_for('index') }}" class="action-btn {% if request.endpoint == 'index' %}active{% endif %}">🌿 Ervas</a>
+        {% if admin_authenticated %}
+          <a href="{{ url_for('admin') }}" class="action-btn">Administração</a>
           <form method="post" action="{{ url_for('admin_logout') }}" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="action-btn">Sair</button>
           </form>
-          {% else %}
-          <a href="{{ url_for('admin_login') }}" class="action-btn {% if request.endpoint == 'admin_login' %}active{% endif %}">⚙️ Admin</a>
-          {% endif %}
-          <button id="theme-toggle" class="action-btn theme-toggle" type="button" aria-label="Alternar tema">🌗</button>
-        </div>
+        {% else %}
+          <a href="{{ url_for('admin_login') }}" class="admin-link">Acesso administrativo</a>
+        {% endif %}
+        <button id="theme-toggle" class="action-btn theme-toggle" type="button" aria-label="Alternar tema">◐</button>
       </div>
     </header>
 
@@ -52,11 +58,8 @@
     {% endwith %}
 
     {% block content %}{% endblock %}
-
-  </div><!-- /.app-shell -->
-
+  </div>
   <script src="{{ url_for('static', filename='js/theme.js', v=2) }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>
-
