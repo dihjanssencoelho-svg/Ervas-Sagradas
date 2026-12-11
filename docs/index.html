@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=passo4">
+  <link rel="stylesheet" href="./static/css/styles.css?v=passo5">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -93,11 +93,12 @@
       </div>
       <p>Pesquise e refine os resultados pelos dados disponíveis em cada registro.</p>
     </div>
+    <p class="source-scope catalog-safety-note" role="note">As associações culturais são atribuições do acervo, podem variar entre comunidades e ainda podem não ter fonte comunitária específica. Os selos identificam registros; não são instruções, receitas, indicação de consumo ou comprovação de eficácia.</p>
     <div class="tabs" id="tradicoes" role="tablist" aria-label="Categorias do catálogo">
       <button class="tab-btn active" data-tab="ervas" role="tab" aria-selected="true">Todas</button>
-      <button class="tab-btn" data-tab="banho" role="tab" aria-selected="false">Banhos</button>
-      <button class="tab-btn" data-tab="defumacao" role="tab" aria-selected="false">Defumações</button>
-      <button class="tab-btn" data-tab="chas" role="tab" aria-selected="false">Chás</button>
+      <button class="tab-btn" data-tab="banho" role="tab" aria-selected="false">Registros de banho</button>
+      <button class="tab-btn" data-tab="defumacao" role="tab" aria-selected="false">Registros de defumação</button>
+      <button class="tab-btn" data-tab="chas" role="tab" aria-selected="false">Registros de chá</button>
       <button class="tab-btn" data-tab="rituais" role="tab" aria-selected="false">Tradições e registros</button>
     </div>
     <div id="filter-section" class="filters">
@@ -128,7 +129,7 @@
   <section class="about-panel" id="sobre">
     <span class="hero-eyebrow">SOBRE O ACERVO</span>
     <h2>Botânica, memória e cultura</h2>
-    <p>Este catálogo reúne informações botânicas e registros culturais. Associações tradicionais variam entre comunidades e não substituem avaliação profissional de saúde.</p>
+    <p>Este catálogo reúne informações botânicas e atribuições culturais do acervo. Fontes de taxonomia confirmam nomes e classificação, não usos medicinais ou vínculos religiosos. Não use os registros como receita nem como orientação de ingestão, aplicação, queima ou inalação.</p>
   </section>
 
   <section class="contribution-panel" id="contribuir" aria-labelledby="contribution-title">
@@ -168,6 +169,6 @@
   </div>
   <script src="./static/js/theme.js?v=2"></script>
   <script src="./static/js/catalog-api.js?v=passo4"></script>
-  <script src="./static/js/app.js?v=passo4"></script>
+  <script src="./static/js/app.js?v=passo5"></script>
 </body>
 </html>
