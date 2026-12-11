@@ -73,5 +73,4 @@ set img_url = null,
 where name = 'Cipó-Cabeludo'
   and sci = 'Mikania hirsutissima'
   and canonical_id is null
-  and img_url is null
   and coalesce(medical_sources, '') not like '%imagens 7175, 7176 e 7178%';
