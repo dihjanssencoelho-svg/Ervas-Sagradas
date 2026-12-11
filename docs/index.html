@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Um catálogo botânico e cultural para conhecer ervas, seus nomes, histórias, tradições e fontes.">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>Ervas Sagradas · Catálogo botânico e cultural</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/styles.css?v=7">
+  <script>
+    try {
+      const t = localStorage.getItem('herbAppTheme');
+      document.documentElement.dataset.theme = t || 'light';
+    } catch(e) { document.documentElement.dataset.theme = 'light'; }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="Ervas Sagradas, página inicial">
+        <span class="brand-mark" aria-hidden="true">❧</span>
+        <span class="brand-copy">
+          <span class="brand-title">Ervas Sagradas</span>
+          <span class="brand-subtitle">Catálogo botânico e cultural</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="./#inicio">Início</a>
+        <a href="./#catalogo">Catálogo</a>
+        <a href="./#tradicoes">Tradições</a>
+        <a href="./#sobre">Sobre</a>
+      </nav>
+      <div class="header-actions">
+        <a class="admin-link" href="./admin.html">Acesso administrativo</a>
+        <button id="theme-toggle" class="action-btn theme-toggle" type="button" aria-label="Alternar tema">◐</button>
+      </div>
+    </header>
+
+    
+
+    
+<main>
+  <section class="hero hero-dashboard" id="inicio">
+    <div class="hero-copy">
+      <span class="hero-eyebrow">UM ACERVO PARA EXPLORAR</span>
+      <h1>Conheça as ervas, suas histórias e tradições</h1>
+      <p>Explore plantas e ingredientes por seus nomes, características botânicas e referências culturais documentadas.</p>
+      <a class="hero-link" href="#catalogo">Explorar o catálogo <span aria-hidden="true">↓</span></a>
+    </div>
+    <figure class="hero-visual">
+      <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Rosemary_Plant.jpg/960px-Rosemary_Plant.jpg"
+           alt="Planta de alecrim em ambiente natural" fetchpriority="high" onerror="handleImageError(this)">
+      <figcaption>Alecrim · <a href="https://commons.wikimedia.org/wiki/File:Rosemary_Plant.jpg" target="_blank" rel="noopener noreferrer">Jane6592 · Wikimedia Commons · CC BY-SA 4.0</a></figcaption>
+    </figure>
+    <div class="hero-search">
+      <label class="search-label" for="search">O que você quer conhecer?</label>
+      <div class="search-row">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Busque por nome, orixá ou característica…" autocomplete="off">
+        <a class="search-submit" href="#catalogo">Buscar</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-panels" aria-label="Resumo do catálogo">
+    <article class="dashboard-card"><span>Plantas e itens catalogados</span><strong id="dash-total">—</strong></article>
+    <article class="dashboard-card"><span>Registros culturais de banho</span><strong id="dash-banho">—</strong></article>
+    <article class="dashboard-card"><span>Registros culturais de chá</span><strong id="dash-cha">—</strong></article>
+    <article class="dashboard-card"><span>Registros culturais de defumação</span><strong id="dash-defumacao">—</strong></article>
+  </section>
+
+  <section class="controls" id="catalogo" aria-label="Explorar catálogo">
+    <div class="catalog-heading">
+      <div>
+        <span class="hero-eyebrow">ENCONTRE UMA FICHA</span>
+        <h2>Explore o catálogo</h2>
+      </div>
+      <p>Pesquise e refine os resultados pelos dados disponíveis em cada registro.</p>
+    </div>
+    <div class="tabs" id="tradicoes" role="tablist" aria-label="Categorias do catálogo">
+      <button class="tab-btn active" data-tab="ervas" role="tab" aria-selected="true">Todas</button>
+      <button class="tab-btn" data-tab="banho" role="tab" aria-selected="false">Banhos</button>
+      <button class="tab-btn" data-tab="defumacao" role="tab" aria-selected="false">Defumações</button>
+      <button class="tab-btn" data-tab="chas" role="tab" aria-selected="false">Chás</button>
+      <button class="tab-btn" data-tab="rituais" role="tab" aria-selected="false">Tradições e registros</button>
+    </div>
+    <div id="filter-section" class="filters">
+      <label class="filter-group"><span>Temperatura registrada</span><select id="filter-temp"><option value="">Todas</option><option value="quente">Quente</option><option value="fria">Fria</option><option value="morna">Morna</option><option value="neutra">Neutra</option></select></label>
+      <label class="filter-group"><span>Elemento registrado</span><select id="filter-elem"><option value="">Todos</option><option value="fogo">Fogo</option><option value="água">Água</option><option value="terra">Terra</option><option value="ar">Ar</option></select></label>
+      <label class="filter-group"><span>Parte ou categoria</span><select id="filter-cat"><option value="">Todas</option><option value="erva">Erva</option><option value="folha">Folha</option><option value="flor">Flor</option><option value="raiz">Raiz</option><option value="casca">Casca</option><option value="resina">Resina</option><option value="semente">Semente</option><option value="fruto">Fruto</option><option value="liquido">Líquido / hidrolato</option></select></label>
+      <p class="count-badge" aria-live="polite">Exibindo <strong id="showing-count">—</strong> itens</p>
+    </div>
+    <section id="compare-panel" class="compare-panel hidden">
+      <div class="section-header"><h3>Comparar registros</h3><p>Selecione até 3 fichas para visualizar lado a lado as informações culturais cadastradas.</p></div>
+      <div id="compare-selected-items" class="compare-selected-items"><span class="compare-placeholder">Selecione até 3 itens para comparar.</span></div>
+      <button id="compare-button" class="action-btn" type="button" disabled>Comparar itens</button>
+      <div id="compare-result" class="compare-result"></div>
+    </section>
+  </section>
+
+  <section class="catalog-results" aria-label="Resultados">
+    <div id="herb-grid" class="herb-grid"></div>
+    <div id="ritual-grid" class="ritual-grid hidden"></div>
+  </section>
+
+  <section class="about-panel" id="sobre">
+    <span class="hero-eyebrow">SOBRE O ACERVO</span>
+    <h2>Botânica, memória e cultura</h2>
+    <p>Este catálogo reúne informações botânicas e registros culturais. Associações tradicionais variam entre comunidades e não substituem avaliação profissional de saúde.</p>
+  </section>
+</main>
+
+<div class="modal-overlay" id="modal-overlay" aria-hidden="true">
+  <div class="modal" id="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <button class="modal-close" type="button" id="modal-close-btn" aria-label="Fechar detalhes">✕</button>
+    <div class="modal-image" id="modal-image"></div>
+    <div class="modal-body">
+      <div class="modal-heading"><div><h2 id="modal-name"></h2><p id="modal-sci" class="modal-sci"></p></div><div id="modal-badges" class="modal-badges"></div></div>
+      <div id="modal-sections"></div>
+    </div>
+  </div>
+</div>
+
+  </div>
+  <script src="./static/js/theme.js?v=2"></script>
+  <script src="./static/js/catalog-api.js"></script>
+  <script src="./static/js/app.js?v=pages"></script>
+</body>
+</html>

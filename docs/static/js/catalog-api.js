@@ -1,0 +1,99 @@
+const supabaseUrl = "https://cuczsrmhvuolqepqsxgn.supabase.co";
+const supabaseKey = "sb_publishable_Tf7NR2BkgiOuhfLKQurGPQ_CquOCFla";
+const listFields = ['bath_uses','tea_uses','orixas','colors','compat','incompat','recommended'];
+
+async function supabaseRequest(path, { token, ...options } = {}) {
+  const response = await fetch(supabaseUrl + path, {
+    ...options,
+    headers: {
+      apikey: supabaseKey,
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...options.headers
+    }
+  });
+  const data = response.status === 204 ? null : await response.json();
+  if (!response.ok) throw new Error(data?.message || data?.msg || 'Falha ao acessar o catálogo.');
+  return data;
+}
+
+function parseHerb(row) {
+  for (const field of listFields) {
+    try { row[field] = JSON.parse(row[field]) || []; }
+    catch { row[field] = []; }
+  }
+  return row;
+}
+
+let catalogLoad;
+function catalogRows() {
+  if (!catalogLoad) catalogLoad = (async () => {
+    const rows = [];
+    for (let offset = 0; ; offset += 500) {
+      const page = await supabaseRequest('/rest/v1/ervas_fichas?select=*&order=name.asc,id.asc&limit=500&offset=' + offset);
+      rows.push(...page.map(parseHerb));
+      if (page.length < 500) return rows;
+    }
+  })().catch(error => { catalogLoad = null; throw error; });
+  return catalogLoad;
+}
+
+function updateCatalogStats(rows) {
+  const stats = {
+    total: rows.length,
+    banho: rows.filter(row => row.bath_uses.length).length,
+    cha: rows.filter(row => row.tea_uses.length).length,
+    defumacao: rows.filter(row => row.can_fumigate).length
+  };
+  for (const [id, value] of Object.entries(stats)) {
+    const item = document.getElementById('dash-' + id);
+    if (item) item.textContent = value;
+  }
+}
+
+function compareRecords(a, b) {
+  const shared = a.orixas.filter(name => b.orixas.includes(name));
+  const fromA = a.compat.includes(b.name);
+  const fromB = b.compat.includes(a.name);
+  if (fromA && fromB) return 'Compatibilidade cultural registrada em ambas as fichas. O registro não avalia segurança de uso.';
+  if (fromA || fromB) return 'Uma das fichas registra compatibilidade cultural.';
+  if (a.incompat.includes(b.name) || b.incompat.includes(a.name)) return 'O catálogo registra incompatibilidade cultural.';
+  if (shared.length) return 'Referências espirituais em comum: ' + shared.join(', ') + '.';
+  const uses = a.recommended.filter(item => b.recommended.includes(item));
+  if (uses.length) return 'Associações tradicionais em comum: ' + uses.join(', ') + '.';
+  return 'Sem afinidade cultural ou conflito registrado no catálogo.';
+}
+
+function normalizeCatalog(value) {
+  return String(value ?? '').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+async function catalogRequest(path, options) {
+  const url = new URL(path, location.origin);
+  const rows = await catalogRows();
+  updateCatalogStats(rows);
+  let data;
+  if (url.pathname === '/api/comparar') {
+    const { ids } = JSON.parse(options.body);
+    const uniqueIds = [...new Set(ids)];
+    const herbs = uniqueIds.map(id => rows.find(row => row.id === id)).filter(Boolean);
+    if (herbs.length !== uniqueIds.length || herbs.length < 2 || herbs.length > 3) {
+      return { json: async () => ({ error: 'Selecione duas ou três fichas válidas.' }) };
+    }
+    const pairs = herbs.flatMap((a, index) => herbs.slice(index + 1).map(b => ({
+      a: a.name, b: b.name, reason: compareRecords(a, b)
+    })));
+    data = { herbs, pairs };
+  } else if (url.pathname.startsWith('/api/ervas/')) {
+    data = rows.find(row => row.id === Number(url.pathname.split('/').pop()));
+    if (!data) throw new Error('Ficha não encontrada.');
+  } else {
+    const term = normalizeCatalog(url.searchParams.get('q'));
+    data = rows.filter(row => ['temp','elem','cat'].every(field => {
+      const value = url.searchParams.get(field);
+      return !value || row[field] === value;
+    }) && [row.name,row.sci,row.desc,row.spiritual,...row.bath_uses,...row.tea_uses,...row.orixas]
+      .some(value => normalizeCatalog(value).includes(term)));
+  }
+  return { json: async () => data };
+}

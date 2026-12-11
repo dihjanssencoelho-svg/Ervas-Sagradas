@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Um catálogo botânico e cultural para conhecer ervas, seus nomes, histórias, tradições e fontes.">
+  <meta name="theme-color" content="#f7f5ed">
+  <title>Administração · Ervas Sagradas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/styles.css?v=7">
+  <script>
+    try {
+      const t = localStorage.getItem('herbAppTheme');
+      document.documentElement.dataset.theme = t || 'light';
+    } catch(e) { document.documentElement.dataset.theme = 'light'; }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="Ervas Sagradas, página inicial">
+        <span class="brand-mark" aria-hidden="true">❧</span>
+        <span class="brand-copy">
+          <span class="brand-title">Ervas Sagradas</span>
+          <span class="brand-subtitle">Catálogo botânico e cultural</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Navegação principal">
+        <a href="./#inicio">Início</a>
+        <a href="./#catalogo">Catálogo</a>
+        <a href="./#tradicoes">Tradições</a>
+        <a href="./#sobre">Sobre</a>
+      </nav>
+      <div class="header-actions">
+        <a class="admin-link" href="./admin.html">Acesso administrativo</a>
+        <button id="theme-toggle" class="action-btn theme-toggle" type="button" aria-label="Alternar tema">◐</button>
+      </div>
+    </header>
+
+    
+
+    <main class="section-panel">
+  <h1>Administração do catálogo</h1>
+  <p id="admin-status" role="status" aria-live="polite"></p>
+  <form id="auth-form" class="admin-form">
+    <label>E-mail <input name="email" type="email" autocomplete="username" required></label>
+    <label>Senha <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="action-btn btn-green">Entrar</button>
+  </form>
+  <section id="admin-catalog" hidden>
+    <div class="form-actions">
+      <button class="action-btn" type="button" id="new-herb">Nova ficha</button>
+      <button class="action-btn" type="button" id="sign-out">Sair</button>
+    </div>
+    <label>Buscar ficha <input id="admin-search" type="search"></label>
+    <ul id="admin-list"></ul>
+    <form id="editor" class="admin-form" hidden>
+      <h2 id="editor-title"></h2>
+      <div id="editor-fields" class="form-grid"></div>
+      <button class="action-btn btn-green">Salvar ficha</button>
+      <button class="action-btn" type="button" id="delete-herb" hidden>Excluir ficha</button>
+    </form>
+  </section>
+</main>
+  </div>
+  <script src="./static/js/theme.js?v=2"></script>
+  <script src="./static/js/catalog-api.js"></script>
+  <script src="./static/js/admin.js"></script>
+</body>
+</html>
