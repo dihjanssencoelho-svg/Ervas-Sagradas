@@ -782,3 +782,34 @@ body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans
 
 /* Aviso de escopo para registros culturais e de segurança */
 .catalog-safety-note { margin: .85rem 0 1.1rem; padding: .9rem 1rem; border-left: 3px solid var(--accent); border-radius: .45rem; background: var(--surface); }
+
+/* Par de imagens botânicas: visão da planta e detalhe da folha */
+.botanical-pair-tag { color:var(--forest); background:#edf2e8; border-color:#bdcbb8; }
+.modal-image.has-image-pair {
+  height:auto;
+  max-height:min(76vh,720px);
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:12px;
+  overflow-y:auto;
+  padding:4px 4px 10px;
+  background:var(--paper);
+}
+.modal-photo { margin:0; min-width:0; overflow:hidden; border:1px solid #e5e2d8; border-radius:13px; background:var(--paper-card); }
+.modal-image .modal-photo img {
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:260px;
+  object-fit:contain;
+  background:#eeeee7;
+}
+.modal-photo figcaption { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:9px 12px; color:var(--muted-ink); font-size:.8rem; line-height:1.4; }
+.modal-photo-label { color:var(--forest); font-weight:700; }
+.modal-photo-credit { color:var(--clay); text-decoration:underline; text-underline-offset:2px; }
+@media(max-width:600px) {
+  .modal-image.has-image-pair { max-height:68vh; gap:10px; }
+  .modal-image .modal-photo img { max-height:210px; }
+  .modal-photo figcaption { font-size:.74rem; }
+}
