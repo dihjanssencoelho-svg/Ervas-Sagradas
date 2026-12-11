@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=colecoes1">
+  <link rel="stylesheet" href="./static/css/styles.css?v=passo4">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -32,6 +32,7 @@
         <a href="./#catalogo">Catálogo</a>
         <a href="./#tradicoes">Tradições</a>
         <a href="./#sobre">Sobre</a>
+        <a href="./glossario.html">Glossário</a>
       </nav>
       <div class="header-actions">
         <a class="admin-link" href="./admin.html">Acesso administrativo</a>
@@ -80,6 +81,7 @@
       <a href="?colecao=cascas-resinas#catalogo">Cascas e resinas</a>
       <a href="?colecao=raizes-sementes#catalogo">Raízes e sementes</a>
       <a href="?colecao=orixas#catalogo">Registros por orixá</a>
+      <a href="?colecao=brasil#catalogo">Nativas do Brasil</a>
     </div>
   </section>
 
@@ -128,6 +130,28 @@
     <h2>Botânica, memória e cultura</h2>
     <p>Este catálogo reúne informações botânicas e registros culturais. Associações tradicionais variam entre comunidades e não substituem avaliação profissional de saúde.</p>
   </section>
+
+  <section class="contribution-panel" id="contribuir" aria-labelledby="contribution-title">
+    <span class="hero-eyebrow">PARTICIPE DO ACERVO</span>
+    <h2 id="contribution-title">Envie uma sugestão</h2>
+    <p>Correções, novos nomes e fotos com autoria, licença e fonte entram em uma fila privada para revisão. Nada enviado pelo público aparece automaticamente no catálogo.</p>
+    <form id="contribution-form" class="contribution-form">
+      <div class="form-grid">
+        <label>Tipo de sugestão<select name="suggestion_type" required><option value="correcao">Correção ou complemento</option><option value="foto">Foto com licença</option><option value="novo_termo">Nova erva ou nome popular</option></select></label>
+        <label>Erva ou nome relacionado<input name="herb_name" maxlength="120" required></label>
+        <label>Novo nome (se aplicável)<input name="suggested_name" maxlength="120"></label>
+        <label>Nome científico (se souber)<input name="scientific_name" maxlength="200"></label>
+        <label>Link da fonte<input name="source_url" type="url" maxlength="1200" placeholder="https://…"></label>
+        <label>Link da imagem<input name="image_url" type="url" maxlength="1200" placeholder="https://…"></label>
+        <label>Autoria da imagem<input name="image_author" maxlength="160"></label>
+        <label>Licença da imagem<input name="image_license" maxlength="120" placeholder="Ex.: CC BY-SA 4.0"></label>
+        <label class="contribution-wide">Contexto e justificativa<textarea name="message" minlength="5" maxlength="1200" required></textarea></label>
+      </div>
+      <label class="contribution-trap" aria-hidden="true">Deixe este campo vazio<input name="company" tabindex="-1" autocomplete="off"></label>
+      <button class="action-btn btn-green" type="submit">Enviar para revisão</button>
+      <p id="contribution-status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
 </main>
 
 <div class="modal-overlay" id="modal-overlay" aria-hidden="true">
@@ -143,7 +167,7 @@
 
   </div>
   <script src="./static/js/theme.js?v=2"></script>
-  <script src="./static/js/catalog-api.js?v=colecoes1"></script>
-  <script src="./static/js/app.js?v=colecoes1"></script>
+  <script src="./static/js/catalog-api.js?v=passo4"></script>
+  <script src="./static/js/app.js?v=passo4"></script>
 </body>
 </html>

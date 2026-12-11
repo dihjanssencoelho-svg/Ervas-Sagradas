@@ -1,6 +1,6 @@
 const supabaseUrl = "https://cuczsrmhvuolqepqsxgn.supabase.co";
 const supabaseKey = "sb_publishable_Tf7NR2BkgiOuhfLKQurGPQ_CquOCFla";
-const listFields = ['bath_uses','tea_uses','orixas','colors','compat','incompat','recommended'];
+const listFields = ['bath_uses','tea_uses','orixas','colors','compat','incompat','recommended','aliases'];
 
 async function supabaseRequest(path, { token, ...options } = {}) {
   const response = await fetch(supabaseUrl + path, {
@@ -19,6 +19,7 @@ async function supabaseRequest(path, { token, ...options } = {}) {
 
 function parseHerb(row) {
   for (const field of listFields) {
+    if (Array.isArray(row[field])) continue;
     try { row[field] = JSON.parse(row[field]) || []; }
     catch { row[field] = []; }
   }
@@ -39,11 +40,12 @@ function catalogRows() {
 }
 
 function updateCatalogStats(rows) {
+  const publicRows = rows.filter(row => !row.canonical_id);
   const stats = {
-    total: rows.length,
-    banho: rows.filter(row => row.bath_uses.length).length,
-    cha: rows.filter(row => row.tea_uses.length).length,
-    defumacao: rows.filter(row => row.can_fumigate).length
+    total: publicRows.length,
+    banho: publicRows.filter(row => row.bath_uses.length).length,
+    cha: publicRows.filter(row => row.tea_uses.length).length,
+    defumacao: publicRows.filter(row => row.can_fumigate).length
   };
   for (const [id, value] of Object.entries(stats)) {
     const item = document.getElementById('dash-' + id);
@@ -72,7 +74,8 @@ const catalogCollections = {
   'folhas-flores': { label:'Folhas e flores', categories:['folha','flor'] },
   'cascas-resinas': { label:'Cascas e resinas', categories:['casca','resina'] },
   'raizes-sementes': { label:'Raízes e sementes', categories:['raiz','semente'] },
-  orixas: { label:'Registros por orixá', hasOrixas:true }
+  orixas: { label:'Registros por orixá', hasOrixas:true },
+  brasil: { label:'Nativas do Brasil', brazilNative:true }
 };
 
 async function catalogRequest(path, options) {
@@ -92,20 +95,78 @@ async function catalogRequest(path, options) {
     })));
     data = { herbs, pairs };
   } else if (url.pathname.startsWith('/api/ervas/')) {
-    data = rows.find(row => row.id === Number(url.pathname.split('/').pop()));
+    const requested = rows.find(row => row.id === Number(url.pathname.split('/').pop()));
+    data = requested?.canonical_id ? rows.find(row => row.id === requested.canonical_id) : requested;
     if (!data) throw new Error('Ficha não encontrada.');
   } else {
     const term = normalizeCatalog(url.searchParams.get('q'));
     const filterOrixa = url.searchParams.get('orixa');
     const collection = catalogCollections[url.searchParams.get('colecao')];
-    data = rows.filter(row => (!filterOrixa || row.orixas.includes(filterOrixa))
+    data = rows.filter(row => !row.canonical_id
+      && (!filterOrixa || row.orixas.includes(filterOrixa))
       && (!collection?.categories || collection.categories.includes(row.cat))
       && (!collection?.hasOrixas || row.orixas.length)
+      && (!collection?.brazilNative || row.is_brazil_native)
       && ['temp','elem','cat'].every(field => {
       const value = url.searchParams.get(field);
       return !value || row[field] === value;
-    }) && [row.name,row.sci,row.desc,row.spiritual,...row.bath_uses,...row.tea_uses,...row.orixas]
+    }) && [row.name,row.sci,row.desc,row.spiritual,...row.aliases,...row.bath_uses,...row.tea_uses,...row.orixas]
       .some(value => normalizeCatalog(value).includes(term)));
   }
   return { json: async () => data };
+}
+
+
+const contributionForm = document.getElementById('contribution-form');
+if (contributionForm) {
+  const status = document.getElementById('contribution-status');
+  contributionForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = new FormData(contributionForm);
+    if (String(form.get('company') || '').trim()) {
+      status.textContent = 'Sugestão enviada para revisão.';
+      contributionForm.reset();
+      return;
+    }
+    let lastSent = 0;
+    try { lastSent = Number(localStorage.getItem('ervas_suggestion_last_sent') || 0); } catch {}
+    if (Date.now() - lastSent < 30000) {
+      status.textContent = 'Aguarde alguns segundos antes de enviar outra sugestão.';
+      return;
+    }
+    const payload = {};
+    for (const key of ['suggestion_type','herb_name','suggested_name','scientific_name','source_url','image_url','image_author','image_license','message']) {
+      const value = String(form.get(key) || '').trim();
+      payload[key] = value || null;
+    }
+    payload.message = payload.message || '';
+    if (payload.suggestion_type === 'foto') {
+      if (!payload.image_url?.startsWith('https://') || !payload.source_url?.startsWith('https://')
+        || !payload.image_author || !payload.image_license) {
+        status.textContent = 'Para sugerir uma foto, informe os links, a autoria e a licença.';
+        return;
+      }
+    }
+    if (payload.source_url && !payload.source_url.startsWith('https://')) {
+      status.textContent = 'Use links HTTPS para as fontes.';
+      return;
+    }
+    const submit = contributionForm.querySelector('button[type="submit"]');
+    submit.disabled = true;
+    status.textContent = 'Enviando para revisão…';
+    try {
+      await supabaseRequest('/rest/v1/catalog_suggestions', {
+        method:'POST',
+        headers:{ Prefer:'return=minimal' },
+        body:JSON.stringify(payload)
+      });
+      try { localStorage.setItem('ervas_suggestion_last_sent', String(Date.now())); } catch {}
+      contributionForm.reset();
+      status.textContent = 'Sugestão recebida. Ela ficará privada até a revisão administrativa.';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  });
 }

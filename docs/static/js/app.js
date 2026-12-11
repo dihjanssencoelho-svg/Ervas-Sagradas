@@ -329,6 +329,7 @@ function herbCardHTML(h) {
     <div class="card-body">
       <div class="card-name">${escHtml(h.name)}</div>
       ${h.sci ? `<div class="card-sci">${escHtml(h.sci)}</div>` : ''}
+      ${h.aliases?.length ? `<div class="card-aliases">Também conhecida como: ${escHtml(h.aliases.join(', '))}</div>` : ''}
       <div class="card-desc">${escHtml(h.desc||'')}</div>
       <div class="card-tags">${bathTags}${teaTag}${fumTag}</div>
       ${selCtrl}
@@ -538,7 +539,8 @@ function renderModal(h) {
   ].join('');
 
   const botany = sectionHTML('Nome científico', h.sci || 'Identificação não registrada.')
-    + sectionHTML('Parte ou categoria', categoryLabel(h.cat) || 'Não registrada.');
+    + sectionHTML('Parte ou categoria', categoryLabel(h.cat) || 'Não registrada.')
+    + (h.aliases?.length ? sectionHTML('Nomes relacionados nesta ficha', h.aliases.join(', ')) : '');
   let culture = h.desc ? sectionHTML('Descrição do registro', h.desc) : '';
   if (h.spiritual) culture += sectionHTML('Associações espirituais', h.spiritual);
   if (h.orixas.length) culture += badgeSection('Orixás citados', h.orixas.map(o => ({label:o, color:ORIXA_COLORS[o]||'#5a8a68'})));
@@ -549,6 +551,7 @@ function renderModal(h) {
     return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + href + '</a>' + escaped.slice(href.length);
   });
   const safety = sectionHTML('Limites e segurança', h.contraindications || 'Segurança de uso não avaliada.')
+    + '<p class="source-scope">Fontes taxonômicas ajudam a conferir o nome da espécie; não comprovam usos medicinais nem representam todas as tradições.</p>'
     + '<div class="modal-section"><h3>Fontes da ficha</h3><p class="herb-sources">' + links + '</p></div>';
   document.getElementById('modal-sections').innerHTML =
     '<section class="ficha-group"><h3>Identificação botânica</h3>' + botany + '</section>'

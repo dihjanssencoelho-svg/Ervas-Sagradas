@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=7">
+  <link rel="stylesheet" href="./static/css/styles.css?v=passo4">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -51,6 +51,11 @@
     <a href="./recuperar.html">Esqueci minha senha</a>
   </form>
   <section id="admin-catalog" hidden>
+    <section class="suggestion-review" aria-labelledby="suggestion-review-title">
+      <h2 id="suggestion-review-title">Sugestões aguardando revisão</h2>
+      <p>Revise os dados e aplique alterações na ficha antes de marcar uma sugestão como aplicada.</p>
+      <ul id="suggestion-list"></ul>
+    </section>
     <div class="form-actions">
       <button class="action-btn" type="button" id="new-herb">Nova ficha</button>
       <button class="action-btn" type="button" id="sign-out">Sair</button>
