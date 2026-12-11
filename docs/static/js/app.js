@@ -299,7 +299,7 @@ function renderHerbs(herbs) {
 }
 
 function herbCardHTML(h) {
-  const tempLabel = {quente:'🔥 Quente',fria:'💧 Fria',morna:'🌡️ Morna',neutra:'🌬️ Neutra'}[h.temp] || '';
+  const tempLabel = {quente:'🔥 Quente · atribuição',fria:'💧 Fria · atribuição',morna:'🌡️ Morna · atribuição',neutra:'🌬️ Neutra · atribuição'}[h.temp] || '';
   const sourceUrl = commonsFilePageUrl(h.img_url);
   const imgHtml = h.img_url
     ? `<img src="${escHtml(h.img_url)}" alt="${escHtml(h.name)} — ${escHtml(h.sci||'')}" loading="lazy" decoding="async"
@@ -324,7 +324,7 @@ function herbCardHTML(h) {
     <div class="card-media">
       ${imgHtml}
       ${creditHtml}
-      <span class="temp-badge temp-${h.temp}">${tempLabel}</span>
+      <span class="temp-badge temp-${h.temp}" title="Classificação cultural atribuída ao registro; não é propriedade física confirmada.">${tempLabel}</span>
     </div>
     <div class="card-body">
       <div class="card-name">${escHtml(h.name)}</div>
@@ -400,8 +400,8 @@ function compareSelectedItems() {
           </div>
         </div>
         <div class="compare-card-meta">
-          <span class="tag badge-elem-${h.elem}">${escHtml(h.elem||'')}</span>
-          <span class="tag temp-badge temp-${h.temp}" style="position:static">${escHtml(h.temp||'')}</span>
+          <span class="tag badge-elem-${h.elem}">Elemento atribuído: ${escHtml(h.elem||'')}</span>
+          <span class="tag temp-badge temp-${h.temp}" style="position:static">Temperatura atribuída: ${escHtml(h.temp||'')}</span>
           <span class="tag badge-cat">${escHtml(categoryLabel(h.cat))}</span>
         </div>
         <p>${escHtml(h.desc||'Sem descrição.')}</p>
@@ -521,9 +521,9 @@ function renderModal(h) {
   // Badges
   const elemClass = {'fogo':'badge-elem-fogo','água':'badge-elem-água','terra':'badge-elem-terra','ar':'badge-elem-ar'}[h.elem]||'badge-cat';
   document.getElementById('modal-badges').innerHTML = [
-    `<span class="modal-badge ${elemClass}">${escHtml(h.elem||'')}</span>`,
+    `<span class="modal-badge ${elemClass}">Elemento atribuído: ${escHtml(h.elem||'')}</span>`,
     `<span class="modal-badge badge-cat">${escHtml(categoryLabel(h.cat))}</span>`,
-    `<span class="modal-badge badge-temp">${escHtml(h.temp||'')}</span>`,
+    `<span class="modal-badge badge-temp">Temperatura atribuída: ${escHtml(h.temp||'')}</span>`,
   ].join('');
 
   const botany = sectionHTML('Nome científico', h.sci || 'Identificação não registrada.')
