@@ -778,3 +778,7 @@ body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans
 .glossary-list article{padding:1rem;border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-radius:.8rem}
 .glossary-list h2{font-size:1.15rem}
 @media(max-width:640px){.contribution-wide{grid-column:auto}.contribution-panel{margin:1rem .75rem}}
+
+
+/* Aviso de escopo para registros culturais e de segurança */
+.catalog-safety-note { margin: .85rem 0 1.1rem; padding: .9rem 1rem; border-left: 3px solid var(--accent); border-radius: .45rem; background: var(--surface); }

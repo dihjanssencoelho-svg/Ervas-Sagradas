@@ -1,4 +1,4 @@
-/* app.js — Enciclopédia das Ervas Sagradas (Flask edition) */
+/* app.js — Catálogo estático Ervas Sagradas */
 'use strict';
 
 // ── Constantes ────────────────────────────────────────────────
@@ -307,9 +307,9 @@ function herbCardHTML(h) {
     : `<div class="card-placeholder"><div class="placeholder-emoji">${escHtml(h.emoji)}</div></div>`;
   const creditHtml = sourceUrl ? `<a class="image-credit" href="${escHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Ver autoria e licença da imagem no Wikimedia Commons">Foto · Wikimedia Commons ↗</a>` : '';
 
-  const bathTags = (h.bath_uses||[]).slice(0,2).map(u => `<span class="tag">${escHtml(u)}</span>`).join('');
-  const teaTag   = h.tea_uses?.length  ? '<span class="tag cha">Chá</span>'          : '';
-  const fumTag   = h.can_fumigate      ? '<span class="tag fumigar">Defumação</span>' : '';
+  const bathTags = h.bath_uses?.length ? '<span class="tag">Registro cultural: banho</span>' : '';
+  const teaTag = h.tea_uses?.length ? '<span class="tag cha">Registro cultural: chá</span>' : '';
+  const fumTag = h.can_fumigate ? '<span class="tag fumigar">Registro cultural: defumação</span>' : '';
   const orixas   = (h.orixas||[]).map(o =>
     `<span class="orixa-dot" style="background:${ORIXA_COLORS[o]||'#5a8a68'}" title="${escHtml(o)}"></span>`
   ).join('');
@@ -406,8 +406,8 @@ function compareSelectedItems() {
         </div>
         <p>${escHtml(h.desc||'Sem descrição.')}</p>
         <div class="compare-card-details">
-          <span>Banho: ${escHtml((h.bath_uses||[]).join(', ')||'—')}</span>
-          <span>Chá: ${escHtml((h.tea_uses||[]).join(', ')||'—')}</span>
+          <span>Registro cultural de banho (não é instrução): ${escHtml((h.bath_uses||[]).join(', ')||'—')}</span>
+          <span>Registro cultural de chá (não é recomendação de consumo): ${escHtml((h.tea_uses||[]).join(', ')||'—')}</span>
           <span>Orixás: ${escHtml((h.orixas||[]).join(', ')||'—')}</span>
         </div>
       </article>`
@@ -429,43 +429,44 @@ function compareSelectedItems() {
   });
 }
 
-// ── Rituais ─────────────────────────────────────────────────────
+// ── Registros culturais e editoriais ────────────────────────────
+function renderRitualCard(record, label) {
+  const citedNames = Array.isArray(record.items) && record.items.length
+    ? `<div class="ritual-meta"><strong>Nomes citados no exemplo (não indicam combinação recomendada):</strong>${ritualItemsHTML(record.items)}</div>`
+    : '';
+  return `<article class="ritual-card">
+    <div class="ritual-card-header">
+      <strong>${escHtml(record.name)}</strong>
+      <span class="tag badge-cat">${escHtml(label)}</span>
+    </div>
+    <p class="ritual-purpose">Exemplo editorial para organizar pesquisa. Não representa rito universal, receita, recomendação de uso ou tratamento; fonte comunitária específica não indicada.</p>
+    ${teaDetailsHTML(record)}
+    ${citedNames}
+    <div class="ritual-instructions">
+      <strong>Limite do registro:</strong>
+      <p>Não descreve preparo ou modo de uso. Não ingerir, aplicar na pele, queimar ou inalar materiais com base neste exemplo.</p>
+    </div>
+  </article>`;
+}
+
 function renderRituals(type) {
   const grid = document.getElementById('ritual-grid');
   if (!grid) return;
   const list = RITUALS[type] || [];
   if (!list.length) {
-    grid.innerHTML = '<div class="no-results">Nenhum ritual para esta categoria.</div>';
+    grid.innerHTML = '<div class="no-results">Nenhum registro nesta categoria.</div>';
     return;
   }
-  const label = {banho:'Registro de banho',chas:'Associa\u00e7\u00e3o tradicional com ch\u00e1',defumacao:'Registro de defuma\u00e7\u00e3o'}[type] || type;
-  grid.innerHTML = list.map(r => `
-    <article class="ritual-card">
-      <div class="ritual-card-header">
-        <strong>${escHtml(r.name)}</strong>
-        <span class="tag badge-cat">${label}</span>
-      </div>
-      ${r.purpose ? `<p class="ritual-purpose">${escHtml(r.purpose)}</p>` : ''}
-      ${teaDetailsHTML(r)}
-      <div class="ritual-meta">
-        <div class="ritual-item-list"><strong>Itens:</strong>${ritualItemsHTML(r.items)}</div>
-        <span><strong>Melhor dia:</strong> ${escHtml(r.schedule)}</span>
-        <span><strong>Quando usar:</strong> ${escHtml(r.timing)}</span>
-      </div>
-      <div class="ritual-instructions">
-        <strong>Como fazer:</strong>
-        <p>${escHtml(r.instructions)}</p>
-      </div>
-    </article>`).join('');
+  const label = {banho:'Registro cultural relacionado a banho',chas:'Registro cultural relacionado a chá',defumacao:'Registro cultural relacionado a defumação'}[type] || 'Registro editorial';
+  grid.innerHTML = list.map(record => renderRitualCard(record, label)).join('');
 }
 
-
-function teaDetailsHTML(ritual) {
-  if (!ritual.traditionalUse && !ritual.benefits) return '';
+function teaDetailsHTML(record) {
+  if (!record.traditionalUse && !record.benefits && !record.source) return '';
   return `<div class="ritual-tea-details">
-    ${ritual.traditionalUse ? `<p><strong>Utilidade tradicional:</strong> ${escHtml(ritual.traditionalUse)}</p>` : ''}
-    ${ritual.benefits ? `<p><strong>Benefício simbólico:</strong> ${escHtml(ritual.benefits)}</p>` : ''}
-    ${ritual.source ? `<a href="${escHtml(ritual.source)}" target="_blank" rel="noopener noreferrer">Ver identificação botânica no Kew ↗</a>` : ''}
+    ${record.traditionalUse ? `<p><strong>Atribuição registrada no acervo (fonte específica pendente):</strong> ${escHtml(record.traditionalUse)}</p>` : ''}
+    ${record.benefits ? `<p><strong>Nota simbólica editorial; não descreve benefício de saúde:</strong> ${escHtml(record.benefits)}</p>` : ''}
+    ${record.source ? `<a href="${escHtml(record.source)}" target="_blank" rel="noopener noreferrer">Conferir referência taxonômica no Kew ↗</a><p>A referência botânica não comprova uso cultural ou efeito medicinal.</p>` : ''}
   </div>`;
 }
 
@@ -473,28 +474,15 @@ function renderAllRituals() {
   const grid = document.getElementById('ritual-grid');
   if (!grid) return;
   const sections = [
-    ['banho',     '🚿 Associações com banhos'],
-    ['chas',      '\uD83C\uDF75 Ch\u00e1s e associa\u00e7\u00f5es tradicionais'],
-    ['defumacao', '🔥 Associações com defumação'],
-    ['simbolicos','📝 Práticas simbólicas e educativas'],
+    ['banho', 'Registros culturais relacionados a banho'],
+    ['chas', 'Associações culturais relacionadas a chá'],
+    ['defumacao', 'Registros culturais relacionados a defumação'],
+    ['simbolicos', 'Atividades simbólicas e educativas do acervo'],
   ];
   grid.innerHTML = sections.map(([type, title]) => {
     const list = RITUALS[type] || [];
-    const cards = list.map(r => `
-      <article class="ritual-card">
-        <div class="ritual-card-header">
-          <strong>${escHtml(r.name)}</strong>
-          <span class="tag badge-cat">${title.split(' ').slice(1).join(' ')}</span>
-        </div>
-        ${r.purpose ? `<p class="ritual-purpose">${escHtml(r.purpose)}</p>` : ''}
-        ${teaDetailsHTML(r)}
-        <div class="ritual-meta">
-          <div class="ritual-item-list"><strong>Itens:</strong>${ritualItemsHTML(r.items)}</div>
-          <span><strong>Melhor dia:</strong> ${escHtml(r.schedule)}</span>
-        </div>
-        <div class="ritual-instructions"><strong>Como fazer:</strong><p>${escHtml(r.instructions)}</p></div>
-      </article>`).join('');
-    return `<h3 style="color:var(--accent);font-size:1rem;padding:.4rem 0">${title}</h3>${cards}`;
+    const cards = list.map(record => renderRitualCard(record, title)).join('');
+    return `<h3 style="color:var(--accent);font-size:1rem;padding:.4rem 0">${escHtml(title)}</h3>${cards}`;
   }).join('');
 }
 
@@ -542,8 +530,11 @@ function renderModal(h) {
     + sectionHTML('Parte ou categoria', categoryLabel(h.cat) || 'Não registrada.')
     + (h.aliases?.length ? sectionHTML('Nomes relacionados nesta ficha', h.aliases.join(', ')) : '');
   let culture = h.desc ? sectionHTML('Descrição do registro', h.desc) : '';
-  if (h.spiritual) culture += sectionHTML('Associações espirituais', h.spiritual);
-  if (h.orixas.length) culture += badgeSection('Orixás citados', h.orixas.map(o => ({label:o, color:ORIXA_COLORS[o]||'#5a8a68'})));
+  if (h.spiritual) culture += sectionHTML('Atribuição cultural registrada (fonte comunitária específica pendente; pode variar)', h.spiritual);
+  if (h.bath_uses.length) culture += sectionHTML('Associações culturais relacionadas a banho (não são instrução ou recomendação)', h.bath_uses.join(', '));
+  if (h.tea_uses.length) culture += sectionHTML('Associações culturais relacionadas a chá (não são recomendação de consumo)', h.tea_uses.join(', '));
+  if (h.can_fumigate) culture += sectionHTML('Registro cultural de defumação', 'Atribuição do acervo. Esta ficha não descreve preparo nem recomenda queima ou inalação.');
+  if (h.orixas.length) culture += badgeSection('Orixás citados no registro', h.orixas.map(o => ({label:o, color:ORIXA_COLORS[o]||'#5a8a68'})));
   if (h.compat.length || h.incompat.length) culture += compatSection(h.compat, h.incompat);
   const sources = h.medical_sources || 'Sem referência específica revisada para esta espécie.';
   const links = escHtml(sources).replace(/https:\/\/[^\s<]+/g, escaped => {
@@ -551,7 +542,7 @@ function renderModal(h) {
     return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + href + '</a>' + escaped.slice(href.length);
   });
   const safety = sectionHTML('Limites e segurança', h.contraindications || 'Segurança de uso não avaliada.')
-    + '<p class="source-scope">Fontes taxonômicas ajudam a conferir o nome da espécie; não comprovam usos medicinais nem representam todas as tradições.</p>'
+    + '<p class="source-scope">Este acervo não fornece receitas nem recomenda ingestão, aplicação na pele, queima ou inalação. Fontes taxonômicas ajudam a conferir o nome da espécie; não comprovam eficácia medicinal nem representam todas as tradições.</p>'
     + '<div class="modal-section"><h3>Fontes da ficha</h3><p class="herb-sources">' + links + '</p></div>';
   document.getElementById('modal-sections').innerHTML =
     '<section class="ficha-group"><h3>Identificação botânica</h3>' + botany + '</section>'
