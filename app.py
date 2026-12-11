@@ -254,6 +254,65 @@ def _seed_catalog_batch(db):
         ))
     db.execute("INSERT INTO app_migrations(name) VALUES (?)", (migration,))
 
+CATALOG_BATCH_2026_12_B = [
+    {
+        "name": "Salsa", "sci": "Petroselinum crispum (Mill.) Fuss", "emoji": "🌿", "cat": "folha",
+        "desc": "Registro botânico da salsa. O cadastro identifica a espécie e não apresenta recomendação de consumo ou uso medicinal.",
+        "img": "Petroselinum%20crispum.JPG", "taxon": "urn:lsid:ipni.org:names:60442790-2",
+    },
+    {
+        "name": "Cebolinha", "sci": "Allium schoenoprasum L.", "emoji": "🌱", "cat": "folha",
+        "desc": "Registro botânico da cebolinha. O nome popular foi associado ao nome científico indicado na referência taxonômica.",
+        "img": "Chives%28Allium%20schoenoprasum%29.jpg", "taxon": "528823-1",
+    },
+    {
+        "name": "Alfavaca-cravo", "sci": "Ocimum gratissimum L.", "emoji": "🌿", "cat": "erva",
+        "desc": "Registro de Ocimum gratissimum. Nomes populares variam conforme a região e podem designar plantas diferentes.",
+        "img": "Plantes%20de%20Ocimum%20gratissimum.jpg", "taxon": "urn:lsid:ipni.org:names:452969-1",
+    },
+    {
+        "name": "Urtiga", "sci": "Urtica dioica L.", "emoji": "🍃", "cat": "folha",
+        "desc": "Registro botânico de Urtica dioica. A identificação visual deve considerar os pelos urticantes característicos da espécie.",
+        "img": "Urtica%20dioica%20Plant.jpg", "taxon": "urn:lsid:ipni.org:names:260630-2",
+    },
+    {
+        "name": "Equinácea", "sci": "Echinacea purpurea (L.) Moench", "emoji": "🌸", "cat": "flor",
+        "desc": "Registro botânico da equinácea-roxa, com nome científico conferido na referência taxonômica.",
+        "img": "Echinacea%20purpurea%20flower.jpg", "taxon": "1174497-2",
+    },
+    {
+        "name": "Dente-de-leão", "sci": "Taraxacum officinale F.H.Wigg.", "emoji": "🌼", "cat": "flor",
+        "desc": "Registro botânico de Taraxacum officinale. O gênero inclui espécies próximas e a identificação pode exigir análise especializada.",
+        "img": "Taraxacum%20Officinale.jpg", "taxon": "1003018-2",
+    },
+]
+
+def _seed_catalog_batch_b(db):
+    migration = "catalog_botanical_batch_b_2026_12"
+    if db.execute("SELECT 1 FROM app_migrations WHERE name=?", (migration,)).fetchone():
+        return
+    for item in CATALOG_BATCH_2026_12_B:
+        if db.execute("SELECT 1 FROM ervas WHERE lower(name)=lower(?)", (item["name"],)).fetchone():
+            continue
+        commons_page = "https://commons.wikimedia.org/wiki/File:" + item["img"].replace("%20", "_").replace("%28", "(").replace("%29", ")")
+        db.execute("""
+            INSERT INTO ervas
+              (name,sci,emoji,temp,elem,cat,desc,spiritual,bath_uses,tea_uses,
+               can_fumigate,fumig,orixas,colors,compat,incompat,preparo,img_url,
+               recommended,contraindications,medical_sources,is_custom)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)
+        """, (
+            item["name"], item["sci"], item["emoji"], "neutra", "terra", item["cat"],
+            item["desc"], "Sem atribuição de tradição religiosa específica nesta ficha.",
+            "[]", "[]", 0, "", "[]", "[]", "[]", "[]",
+            "Registro de identificação botânica; não apresenta modo de uso medicinal.",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/" + item["img"] + "?width=640",
+            "[]",
+            "Não avaliado para ingestão, inalação ou aplicação no corpo. Consulte profissional qualificado para questões de saúde.",
+            "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/" + item["taxon"] + ". Imagem e licença: Wikimedia Commons — " + commons_page,
+        ))
+    db.execute("INSERT INTO app_migrations(name) VALUES (?)", (migration,))
+
 def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH, timeout=30)
@@ -304,6 +363,7 @@ def init_db():
         _seed_herbs(db)
     _seed_supplemental_items(db)
     _seed_catalog_batch(db)
+    _seed_catalog_batch_b(db)
     db.commit()
 
     db.close()
