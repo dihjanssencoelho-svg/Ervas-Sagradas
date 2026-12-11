@@ -5,7 +5,7 @@
   <a class="detail-back" href="{{ url_for('index') }}#catalogo">← Voltar ao catálogo</a>
   <article class="herb-detail">
     <div class="detail-media">
-      {% if herb.img_url %}<img src="{{ herb.img_url }}" alt="{{ herb.name }}{% if herb.sci %}, {{ herb.sci }}{% endif %}" onerror="handleImageError(this)">{% else %}<div class="detail-placeholder">{{ herb.emoji or '🌿' }}</div>{% endif %}
+      {% if herb.img_url %}<img src="{{ herb.img_url }}" alt="{{ herb.name }}{% if herb.sci %}, {{ herb.sci }}{% endif %}" onerror="this.hidden = true; this.nextElementSibling.hidden = false">{% endif %}<div class="detail-placeholder" {% if herb.img_url %}hidden{% endif %} aria-label="Foto indisponível">{{ herb.emoji or '🌿' }}</div>
     </div>
     <div class="detail-content">
       <span class="hero-eyebrow">FICHA BOTÂNICA E CULTURAL</span>
