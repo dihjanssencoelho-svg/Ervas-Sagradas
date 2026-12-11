@@ -311,6 +311,7 @@ function herbCardHTML(h) {
   const bathTags = h.bath_uses?.length ? '<span class="tag">Registro cultural: banho</span>' : '';
   const teaTag = h.tea_uses?.length ? '<span class="tag cha">Registro cultural: chá</span>' : '';
   const fumTag = h.can_fumigate ? '<span class="tag fumigar">Registro cultural: defumação</span>' : '';
+  const leafTag = h.img_leaf_url ? '<span class="tag botanical-pair-tag">Inclui detalhe da folha</span>' : '';
   const orixas   = (h.orixas||[]).map(o =>
     `<span class="orixa-dot" style="background:${ORIXA_COLORS[o]||'#5a8a68'}" title="${escHtml(o)}"></span>`
   ).join('');
@@ -332,7 +333,7 @@ function herbCardHTML(h) {
       ${h.sci ? `<div class="card-sci">${escHtml(h.sci)}</div>` : ''}
       ${h.aliases?.length ? `<div class="card-aliases">Também conhecida como: ${escHtml(h.aliases.join(', '))}</div>` : ''}
       <div class="card-desc">${escHtml(h.desc||'')}</div>
-      <div class="card-tags">${bathTags}${teaTag}${fumTag}</div>
+      <div class="card-tags">${bathTags}${teaTag}${fumTag}${leafTag}</div>
       ${selCtrl}
     </div>
     <div class="card-footer">
@@ -504,13 +505,29 @@ function openModal(id) {
 }
 
 function renderModal(h) {
-  // Imagem
+  // Imagens botânicas: planta inteira e, quando disponível, detalhe da folha.
   const imgWrap = document.getElementById('modal-image');
-  const sourceUrl = commonsFilePageUrl(h.img_url);
-  imgWrap.innerHTML = h.img_url
-    ? `<img src="${escHtml(h.img_url)}" alt="${escHtml(h.name)} — ${escHtml(h.sci||'')}" decoding="async"
-            onerror="handleImageError(this)">
-       ${sourceUrl ? `<a class="image-credit" href="${escHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">Foto e licença · Wikimedia Commons ↗</a>` : ''}`
+  const mainSourceUrl = commonsFilePageUrl(h.img_url);
+  const leafSourceUrl = commonsFilePageUrl(h.img_leaf_url);
+  imgWrap.classList.toggle('has-image-pair', Boolean(h.img_leaf_url));
+  const photoFigure = (imageUrl, sourceUrl, alt, label, credit) => `
+    <figure class="modal-photo">
+      <img src="${escHtml(imageUrl)}" alt="${escHtml(alt)}" decoding="async" loading="lazy"
+           onerror="handleImageError(this)">
+      <figcaption>
+        <span class="modal-photo-label">${escHtml(label)}</span>
+        ${sourceUrl ? `<a class="modal-photo-credit" href="${escHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(credit || 'Autoria e licença da imagem')} ↗</a>` : ''}
+      </figcaption>
+    </figure>`;
+  const photos = [];
+  if (h.img_url) photos.push(photoFigure(
+    h.img_url, mainSourceUrl, `${h.name} — planta inteira; ${h.sci||''}`, 'Planta inteira', h.img_credit
+  ));
+  if (h.img_leaf_url) photos.push(photoFigure(
+    h.img_leaf_url, leafSourceUrl, `${h.name} — detalhe da folha; ${h.sci||''}`, 'Detalhe da folha', h.img_leaf_credit
+  ));
+  imgWrap.innerHTML = photos.length
+    ? photos.join('')
     : `<div class="modal-emoji">${escHtml(h.emoji||'🌿')}</div>`;
   imgWrap.innerHTML += `<div class="modal-temp-bar"
     style="position:absolute;bottom:0;left:0;right:0;height:4px;
