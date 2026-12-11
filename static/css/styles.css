@@ -625,3 +625,93 @@ body {
 .ritual-tea-details { display: grid; gap: .45rem; margin: .75rem 0; padding: .75rem; border-left: 3px solid var(--accent); border-radius: .35rem; background: var(--surface); }
 .ritual-tea-details p { margin: 0; line-height: 1.6; }
 .ritual-tea-details a { width: fit-content; color: var(--accent-strong, var(--accent)); font-size: .82rem; }
+
+
+/* Identidade visual editorial */
+:root {
+  --forest: #263f32;
+  --forest-deep: #1d3328;
+  --paper: #f7f5ed;
+  --paper-card: #fffdf7;
+  --clay: #a75536;
+  --ink: #28332b;
+  --muted-ink: #687168;
+}
+body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans-serif; }
+.app-shell { max-width: 1320px; width: min(100% - 48px, 1320px); }
+.app-header { min-height: 86px; background: rgba(247,245,237,.96); border-bottom: 1px solid #dedfd3; gap: 22px; }
+.brand { text-decoration: none; gap: 12px; }
+.brand-mark { color: var(--forest); font-size: 2.6rem; line-height: 1; background: transparent; }
+.brand-copy { display: grid; gap: 2px; }
+.brand-title { font: 600 1.55rem/1.1 "Playfair Display", Georgia, serif; color: var(--forest); }
+.brand-subtitle { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-ink); }
+.site-nav { display: flex; align-items: center; gap: clamp(14px, 2.4vw, 36px); margin: 0 auto; }
+.site-nav a, .admin-link { color: var(--forest); text-decoration: none; font-size: .92rem; font-weight: 600; }
+.site-nav a:hover, .admin-link:hover { color: var(--clay); }
+.header-actions { display:flex; align-items:center; gap: 10px; }
+.hero-dashboard { position:relative; overflow:hidden; min-height: 490px; display:grid; grid-template-columns: 1fr 1fr; align-items:center; gap: 20px; padding: clamp(34px, 6vw, 78px); border-radius: 22px; background: #eeeee3; }
+.hero-copy { position:relative; z-index:1; max-width: 590px; }
+.hero-eyebrow { color: var(--clay); font-size:.72rem; font-weight:700; letter-spacing:.16em; }
+.hero-copy h1 { max-width: 640px; margin:18px 0; color:var(--forest); font:600 clamp(2.5rem, 5.4vw, 4.7rem)/1.04 "Playfair Display", Georgia, serif; }
+.hero-copy p { max-width: 500px; color:var(--muted-ink); font-size:1.05rem; line-height:1.75; }
+.hero-link { display:inline-flex; gap:12px; align-items:center; margin-top:12px; color:var(--clay); font-weight:700; text-decoration:none; }
+.hero-visual { position:relative; height:350px; margin:0; }
+.hero-visual img { width:100%; height:100%; object-fit:cover; border-radius: 45% 45% 18px 18px; }
+.hero-visual figcaption { position:absolute; right:10px; bottom:10px; max-width:90%; padding:7px 10px; border-radius:8px; background:rgba(255,253,247,.9); font-size:.67rem; }
+.hero-visual figcaption a { color:inherit; }
+.hero-search { grid-column:1 / -1; z-index:2; max-width:760px; width:100%; margin:4px auto -104px; padding:18px 22px; border:1px solid #e4e1d5; border-radius:16px; background:var(--paper-card); box-shadow:0 14px 36px rgba(34,51,39,.1); }
+.search-label { display:block; margin-bottom:9px; color:var(--forest); font-weight:700; }
+.search-row { display:flex; align-items:center; gap:12px; }
+.search-icon { color:var(--clay); font-size:1.7rem; line-height:1; }
+.search-row input { flex:1; min-width:0; height:48px; border:0; outline:none; background:transparent; color:var(--ink); font:inherit; }
+.search-submit { padding:13px 22px; border-radius:10px; background:var(--forest); color:#fff; font-weight:700; text-decoration:none; }
+.dashboard-panels { margin:132px 0 72px; gap:14px; }
+.dashboard-card { padding:18px 20px; border:1px solid #e3e1d7; border-radius:14px; background:var(--paper-card); }
+.dashboard-card span { color:var(--muted-ink); font-size:.82rem; }
+.dashboard-card strong { display:block; margin-top:8px; color:var(--forest); font:600 1.7rem "Playfair Display", Georgia, serif; }
+.controls { padding:0; background:transparent; }
+.catalog-heading { display:flex; justify-content:space-between; align-items:end; gap:24px; margin-bottom:22px; }
+.catalog-heading h2, .about-panel h2 { margin:8px 0 0; color:var(--forest); font:600 clamp(1.8rem,3vw,2.5rem) "Playfair Display", Georgia, serif; }
+.catalog-heading p { max-width:420px; color:var(--muted-ink); line-height:1.6; }
+.tabs { border-bottom:1px solid #dedfd3; gap:8px; }
+.tab-btn { padding:12px 17px; border-radius:10px 10px 0 0; color:var(--muted-ink); }
+.tab-btn.active { background:var(--forest); color:#fff; }
+.filters { display:grid; grid-template-columns:repeat(3,minmax(150px,1fr)) auto; align-items:end; gap:14px; padding:22px 0; }
+.filter-group span { color:var(--muted-ink); font-size:.8rem; }
+.filter-group select { width:100%; min-height:46px; border:1px solid #dadbd0; border-radius:10px; background:var(--paper-card); color:var(--ink); padding:0 12px; font:inherit; }
+.count-badge { white-space:nowrap; color:var(--muted-ink); }
+.catalog-results { min-height:220px; }
+.herb-grid { gap:20px; }
+.herb-card { border:1px solid #e5e2d8; border-radius:15px; background:var(--paper-card); box-shadow:0 4px 18px rgba(34,51,39,.04); }
+.herb-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(34,51,39,.1); }
+.about-panel { margin:72px 0 44px; padding:clamp(28px,5vw,54px); border-radius:18px; background:#e9ece1; }
+.about-panel p { max-width:760px; color:var(--muted-ink); line-height:1.75; }
+@media(max-width:850px) {
+  .app-shell { width:min(100% - 28px,1320px); }
+  .site-nav { display:none; }
+  .hero-dashboard { min-height:auto; grid-template-columns:1fr; padding:34px 24px 28px; }
+  .hero-copy h1 { font-size:clamp(2.45rem,10vw,4rem); }
+  .hero-visual { height:240px; }
+  .hero-search { margin:0; grid-column:1; padding:16px; }
+  .dashboard-panels { margin:24px 0 50px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .catalog-heading { display:block; }
+  .filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .count-badge { grid-column:1/-1; }
+}
+@media(max-width:520px) {
+  .app-header { min-height:70px; }
+  .brand-title { font-size:1.25rem; }
+  .brand-subtitle { font-size:.55rem; }
+  .admin-link { display:none; }
+  .hero-dashboard { padding:26px 18px 20px; border-radius:16px; }
+  .hero-visual { height:190px; }
+  .search-row { gap:7px; }
+  .search-submit { padding:12px 13px; }
+  .dashboard-panels { gap:9px; }
+  .dashboard-card { padding:14px; }
+  .dashboard-card span { font-size:.72rem; }
+  .filters { grid-template-columns:1fr; }
+  .count-badge { grid-column:auto; }
+  .tabs { overflow-x:auto; flex-wrap:nowrap; }
+  .tab-btn { flex:0 0 auto; }
+}
