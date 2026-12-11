@@ -52,7 +52,7 @@ with revisao(nome, sci, imagem, credito) as (
 )
 update ervas_catalogo.ervas e
 set img_url = revisao.imagem,
-    medical_sources = concat_ws(E'\\n', nullif(e.medical_sources, ''), revisao.credito)
+    medical_sources = concat_ws(E'\n', nullif(e.medical_sources, ''), revisao.credito)
 from revisao
 where e.name = revisao.nome
   and e.sci = revisao.sci
@@ -68,7 +68,7 @@ where name = 'Eucalipto'
 
 update ervas_catalogo.ervas
 set img_url = null,
-    medical_sources = concat_ws(E'\\n', nullif(medical_sources, ''),
+    medical_sources = concat_ws(E'\n', nullif(medical_sources, ''),
       'Outras fotografias da mesma espécie localizadas na Flora Digital (imagens 7175, 7176 e 7178); reutilização depende de autorização do fotógrafo, portanto mantidas fora do catálogo: https://floradigital.ufsc.br/open_sp.php?img=7175 ; https://floradigital.ufsc.br/open_sp.php?img=7176 ; https://floradigital.ufsc.br/open_sp.php?img=7178')
 where name = 'Cipó-Cabeludo'
   and sci = 'Mikania hirsutissima'
