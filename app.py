@@ -370,6 +370,14 @@ def api_erva_detalhe(herb_id):
         return jsonify({"error": "Não encontrado"}), 404
     return jsonify(public_herb_dict(row))
 
+@app.route("/ervas/<int:herb_id>")
+def herb_detail(herb_id):
+    db = get_db()
+    row = db.execute("SELECT * FROM ervas WHERE id = ?", (herb_id,)).fetchone()
+    if not row:
+        abort(404)
+    return render_template("herb_detail.html", herb=public_herb_dict(row))
+
 @app.route("/api/comparar", methods=["POST"])
 def api_comparar():
     """Retorna análise de compatibilidade entre 2-3 ervas."""
