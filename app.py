@@ -208,6 +208,52 @@ def _seed_supplemental_items(db):
         ))
     db.execute("INSERT INTO app_migrations(name) VALUES (?)", (migration,))
 
+CATALOG_BATCH_2026_12 = [
+    {
+        "name": "Coentro", "sci": "Coriandrum sativum L.", "emoji": "🌿", "cat": "erva",
+        "desc": "Registro botânico do coentro. A ficha distingue a planta e seus nomes científicos de associações culinárias ou culturais.",
+        "img_url": "https://commons.wikimedia.org/wiki/Special:FilePath/CoriandrumSativum.jpg?width=640",
+        "medical_sources": "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/840760-1. Imagem e licença: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:CoriandrumSativum.jpg",
+    },
+    {
+        "name": "Cravo-da-índia", "sci": "Syzygium aromaticum (L.) Merr. & L.M.Perry", "emoji": "🌺", "cat": "flor",
+        "desc": "Registro botânico do cravo-da-índia. O nome popular costuma designar os botões florais secos da espécie.",
+        "img_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Syzygium_aromaticum.jpg?width=640",
+        "medical_sources": "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/601421-1. Imagem e licença: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Syzygium_aromaticum.jpg",
+    },
+    {
+        "name": "Manjerona", "sci": "Origanum majorana L.", "emoji": "🌱", "cat": "folha",
+        "desc": "Registro botânico da manjerona. A identificação acompanha o nome científico aceito na referência taxonômica.",
+        "img_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Origanum_majorana.jpg?width=640",
+        "medical_sources": "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/453303-1. Imagem e licença: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Origanum_majorana.jpg",
+    },
+]
+
+def _seed_catalog_batch(db):
+    migration = "catalog_botanical_batch_2026_12"
+    if db.execute("SELECT 1 FROM app_migrations WHERE name=?", (migration,)).fetchone():
+        return
+    for item in CATALOG_BATCH_2026_12:
+        exists = db.execute("SELECT 1 FROM ervas WHERE lower(name)=lower(?)", (item["name"],)).fetchone()
+        if exists:
+            continue
+        db.execute("""
+            INSERT INTO ervas
+              (name,sci,emoji,temp,elem,cat,desc,spiritual,bath_uses,tea_uses,
+               can_fumigate,fumig,orixas,colors,compat,incompat,preparo,img_url,
+               recommended,contraindications,medical_sources,is_custom)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)
+        """, (
+            item["name"], item["sci"], item["emoji"], "neutra", "terra", item["cat"],
+            item["desc"], "Sem atribuição de tradição religiosa específica nesta ficha.",
+            "[]", "[]", 0, "", "[]", "[]", "[]", "[]",
+            "Registro de identificação botânica; não apresenta modo de uso medicinal.",
+            item["img_url"], "[]",
+            "Não avaliado para ingestão, inalação ou aplicação no corpo. Consulte profissional qualificado para questões de saúde.",
+            item["medical_sources"],
+        ))
+    db.execute("INSERT INTO app_migrations(name) VALUES (?)", (migration,))
+
 def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH, timeout=30)
@@ -257,6 +303,7 @@ def init_db():
     if count == 0:
         _seed_herbs(db)
     _seed_supplemental_items(db)
+    _seed_catalog_batch(db)
     db.commit()
 
     db.close()
