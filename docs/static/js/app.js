@@ -299,7 +299,8 @@ function renderHerbs(herbs) {
 }
 
 function herbCardHTML(h) {
-  const tempLabel = {quente:'🔥 Quente · atribuição',fria:'💧 Fria · atribuição',morna:'🌡️ Morna · atribuição',neutra:'🌬️ Neutra · atribuição'}[h.temp] || '';
+  const tempKey = String(h.temp || '').trim().toLocaleLowerCase('pt-BR');
+  const tempLabel = ({quente:'🔥 Quente · atribuição',fria:'💧 Fria · atribuição',morna:'🌡️ Morna · atribuição',neutra:'🌬️ Neutra · atribuição'})[tempKey] || (h.temp ? `${h.temp} · atribuição` : '');
   const sourceUrl = commonsFilePageUrl(h.img_url);
   const imgHtml = h.img_url
     ? `<img src="${escHtml(h.img_url)}" alt="${escHtml(h.name)} — ${escHtml(h.sci||'')}" loading="lazy" decoding="async"
