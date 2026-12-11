@@ -218,11 +218,11 @@ function renderHerbs(herbs) {
     if (cb) cb.addEventListener('change', () => toggleHerbSelection(id, herbs));
 
     card.addEventListener('click', e => {
-      if (e.target.closest('.card-select, .image-credit')) return;
+      if (e.target.closest('.card-select, .image-credit, .detail-link')) return;
       openModal(id);
     });
     card.addEventListener('keydown', e => {
-      if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.card-select')) {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.card-select, .detail-link')) {
         e.preventDefault();
         openModal(id);
       }
@@ -273,6 +273,7 @@ function herbCardHTML(h) {
         <span class="orixas-text">${escHtml((h.orixas||[]).join(', '))}</span>
       </div>
       <span class="tag badge-cat">${escHtml(categoryLabel(h.cat))}</span>
+      <a class="detail-link" href="/ervas/${h.id}">Ver ficha completa <span aria-hidden="true">→</span></a>
     </div>
   </article>`;
 }
@@ -543,6 +544,10 @@ function commonsFilePageUrl(imageUrl) {
   if (!imageUrl) return '';
   try {
     const image = new URL(imageUrl, window.location.href);
+    if (image.hostname === 'commons.wikimedia.org' && image.pathname.includes('/wiki/Special:FilePath/')) {
+      const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/ /g, '_');
+      return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(filename);
+    }
     if (image.hostname !== 'upload.wikimedia.org') return '';
     const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/^\d+px-/, '').replace(/ /g, '_');
     return `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename)}`;

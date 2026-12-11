@@ -5,6 +5,7 @@ Acesse:  http://localhost:5000
 """
 import json
 import sqlite3
+import unicodedata
 import os
 import secrets
 from pathlib import Path
@@ -20,6 +21,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR   = Path(__file__).parent
 DB_PATH    = Path(os.environ.get("DATABASE_PATH", str(BASE_DIR / "ervas.db"))).expanduser()
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 SECRET_KEY = os.environ.get("SECRET_KEY")
 APP_ENV = os.environ.get("APP_ENV", "development").lower()
 LOCAL_ADMIN_CONFIG = BASE_DIR / "instance" / "admin_credentials.json"
@@ -81,11 +83,47 @@ def validate_admin_csrf():
 
 # ── Banco de Dados ────────────────────────────────────────────────────────────
 
+def normalize_search(value):
+    if not value:
+        return ""
+    return "".join(
+        char for char in unicodedata.normalize("NFD", value.casefold())
+        if not unicodedata.combining(char)
+    )
+
+class PostgresCatalog:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, params=()):
+        return self.connection.execute(query.replace("?", "%s"), params)
+
+    def commit(self):
+        self.connection.commit()
+
+    def close(self):
+        self.connection.close()
+
+
 def get_db():
+    if "db" not in g and DATABASE_URL:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        connection = psycopg.connect(
+            DATABASE_URL, row_factory=dict_row, connect_timeout=8, sslmode="require"
+        )
+        try:
+            connection.execute("SET search_path TO pg_catalog, ervas_catalogo")
+        except Exception:
+            connection.close()
+            raise
+        g.db = PostgresCatalog(connection)
     if "db" not in g:
         DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         g.db = sqlite3.connect(DB_PATH, detect_types=sqlite3.PARSE_DECLTYPES, timeout=30)
         g.db.row_factory = sqlite3.Row
+        g.db.create_function('normalize_search', 1, normalize_search, deterministic=True)
         g.db.execute("PRAGMA foreign_keys = ON")
         g.db.execute("PRAGMA journal_mode = WAL")
     return g.db
@@ -208,6 +246,111 @@ def _seed_supplemental_items(db):
         ))
     db.execute("INSERT INTO app_migrations(name) VALUES (?)", (migration,))
 
+CATALOG_BATCH_2026_12 = [
+    {
+        "name": "Coentro", "sci": "Coriandrum sativum L.", "emoji": "🌿", "cat": "erva",
+        "desc": "Registro botânico do coentro. A ficha distingue a planta e seus nomes científicos de associações culinárias ou culturais.",
+        "img_url": "https://commons.wikimedia.org/wiki/Special:FilePath/CoriandrumSativum.jpg?width=640",
+        "medical_sources": "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/840760-1. Imagem e licença: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:CoriandrumSativum.jpg",
+    },
+    {
+        "name": "Cravo-da-índia", "sci": "Syzygium aromaticum (L.) Merr. & L.M.Perry", "emoji": "🌺", "cat": "flor",
+        "desc": "Registro botânico do cravo-da-índia. O nome popular costuma designar os botões florais secos da espécie.",
+        "img_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Syzygium_aromaticum.jpg?width=640",
+        "medical_sources": "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/601421-1. Imagem e licença: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Syzygium_aromaticum.jpg",
+    },
+    {
+        "name": "Manjerona", "sci": "Origanum majorana L.", "emoji": "🌱", "cat": "folha",
+        "desc": "Registro botânico da manjerona. A identificação acompanha o nome científico aceito na referência taxonômica.",
+        "img_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Origanum_majorana.jpg?width=640",
+        "medical_sources": "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/453303-1. Imagem e licença: Wikimedia Commons — https://commons.wikimedia.org/wiki/File:Origanum_majorana.jpg",
+    },
+]
+
+def _seed_catalog_batch(db):
+    migration = "catalog_botanical_batch_2026_12"
+    if db.execute("SELECT 1 FROM app_migrations WHERE name=?", (migration,)).fetchone():
+        return
+    for item in CATALOG_BATCH_2026_12:
+        exists = db.execute("SELECT 1 FROM ervas WHERE lower(name)=lower(?)", (item["name"],)).fetchone()
+        if exists:
+            continue
+        db.execute("""
+            INSERT INTO ervas
+              (name,sci,emoji,temp,elem,cat,desc,spiritual,bath_uses,tea_uses,
+               can_fumigate,fumig,orixas,colors,compat,incompat,preparo,img_url,
+               recommended,contraindications,medical_sources,is_custom)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)
+        """, (
+            item["name"], item["sci"], item["emoji"], "neutra", "terra", item["cat"],
+            item["desc"], "Sem atribuição de tradição religiosa específica nesta ficha.",
+            "[]", "[]", 0, "", "[]", "[]", "[]", "[]",
+            "Registro de identificação botânica; não apresenta modo de uso medicinal.",
+            item["img_url"], "[]",
+            "Não avaliado para ingestão, inalação ou aplicação no corpo. Consulte profissional qualificado para questões de saúde.",
+            item["medical_sources"],
+        ))
+    db.execute("INSERT INTO app_migrations(name) VALUES (?)", (migration,))
+
+CATALOG_BATCH_2026_12_B = [
+    {
+        "name": "Salsa", "sci": "Petroselinum crispum (Mill.) Fuss", "emoji": "🌿", "cat": "folha",
+        "desc": "Registro botânico da salsa. O cadastro identifica a espécie e não apresenta recomendação de consumo ou uso medicinal.",
+        "img": "Petroselinum%20crispum.JPG", "taxon": "urn:lsid:ipni.org:names:60442790-2",
+    },
+    {
+        "name": "Cebolinha", "sci": "Allium schoenoprasum L.", "emoji": "🌱", "cat": "folha",
+        "desc": "Registro botânico da cebolinha. O nome popular foi associado ao nome científico indicado na referência taxonômica.",
+        "img": "Chives%28Allium%20schoenoprasum%29.jpg", "taxon": "528823-1",
+    },
+    {
+        "name": "Alfavaca-cravo", "sci": "Ocimum gratissimum L.", "emoji": "🌿", "cat": "erva",
+        "desc": "Registro de Ocimum gratissimum. Nomes populares variam conforme a região e podem designar plantas diferentes.",
+        "img": "Plantes%20de%20Ocimum%20gratissimum.jpg", "taxon": "urn:lsid:ipni.org:names:452969-1",
+    },
+    {
+        "name": "Urtiga", "sci": "Urtica dioica L.", "emoji": "🍃", "cat": "folha",
+        "desc": "Registro botânico de Urtica dioica. A identificação visual deve considerar os pelos urticantes característicos da espécie.",
+        "img": "Urtica%20dioica%20Plant.jpg", "taxon": "urn:lsid:ipni.org:names:260630-2",
+    },
+    {
+        "name": "Equinácea", "sci": "Echinacea purpurea (L.) Moench", "emoji": "🌸", "cat": "flor",
+        "desc": "Registro botânico da equinácea-roxa, com nome científico conferido na referência taxonômica.",
+        "img": "Echinacea%20purpurea%20flower.jpg", "taxon": "1174497-2",
+    },
+    {
+        "name": "Dente-de-leão", "sci": "Taraxacum officinale F.H.Wigg.", "emoji": "🌼", "cat": "flor",
+        "desc": "Registro botânico de Taraxacum officinale. O gênero inclui espécies próximas e a identificação pode exigir análise especializada.",
+        "img": "Taraxacum%20Officinale.jpg", "taxon": "1003018-2",
+    },
+]
+
+def _seed_catalog_batch_b(db):
+    migration = "catalog_botanical_batch_b_2026_12"
+    if db.execute("SELECT 1 FROM app_migrations WHERE name=?", (migration,)).fetchone():
+        return
+    for item in CATALOG_BATCH_2026_12_B:
+        if db.execute("SELECT 1 FROM ervas WHERE lower(name)=lower(?)", (item["name"],)).fetchone():
+            continue
+        commons_page = "https://commons.wikimedia.org/wiki/File:" + item["img"].replace("%20", "_").replace("%28", "(").replace("%29", ")")
+        db.execute("""
+            INSERT INTO ervas
+              (name,sci,emoji,temp,elem,cat,desc,spiritual,bath_uses,tea_uses,
+               can_fumigate,fumig,orixas,colors,compat,incompat,preparo,img_url,
+               recommended,contraindications,medical_sources,is_custom)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)
+        """, (
+            item["name"], item["sci"], item["emoji"], "neutra", "terra", item["cat"],
+            item["desc"], "Sem atribuição de tradição religiosa específica nesta ficha.",
+            "[]", "[]", 0, "", "[]", "[]", "[]", "[]",
+            "Registro de identificação botânica; não apresenta modo de uso medicinal.",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/" + item["img"] + "?width=640",
+            "[]",
+            "Não avaliado para ingestão, inalação ou aplicação no corpo. Consulte profissional qualificado para questões de saúde.",
+            "Identificação taxonômica: Kew, Plants of the World Online — https://powo.science.kew.org/taxon/" + item["taxon"] + ". Imagem e licença: Wikimedia Commons — " + commons_page,
+        ))
+    db.execute("INSERT INTO app_migrations(name) VALUES (?)", (migration,))
+
 def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_PATH, timeout=30)
@@ -257,6 +400,8 @@ def init_db():
     if count == 0:
         _seed_herbs(db)
     _seed_supplemental_items(db)
+    _seed_catalog_batch(db)
+    _seed_catalog_batch_b(db)
     db.commit()
 
     db.close()
@@ -267,7 +412,7 @@ def _seed_herbs(db):
     for h in herbs:
         db.execute("""
             INSERT INTO ervas
-              (name,sci,emoji,temp,elem,cat,desc,spiritual,
+              (name,sci,emoji,temp,elem,cat,"desc",spiritual,
                bath_uses,tea_uses,can_fumigate,fumig,orixas,colors,
                compat,incompat,preparo,img_url,recommended,is_custom)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)
@@ -309,12 +454,14 @@ def public_herb_dict(row):
     return row_to_dict(row)
 
 def get_stats(db):
-    rows = db.execute("""
+    bath_count = "jsonb_array_length(bath_uses::jsonb)" if DATABASE_URL else "json_array_length(bath_uses)"
+    tea_count = "jsonb_array_length(tea_uses::jsonb)" if DATABASE_URL else "json_array_length(tea_uses)"
+    rows = db.execute(f"""
         SELECT
           COUNT(*)                                          AS total,
           SUM(CASE WHEN can_fumigate = 1 THEN 1 ELSE 0 END) AS defumacao,
-          SUM(CASE WHEN json_array_length(bath_uses) > 0 THEN 1 ELSE 0 END) AS banho,
-          SUM(CASE WHEN json_array_length(tea_uses)  > 0 THEN 1 ELSE 0 END) AS cha
+          SUM(CASE WHEN {bath_count} > 0 THEN 1 ELSE 0 END) AS banho,
+          SUM(CASE WHEN {tea_count}  > 0 THEN 1 ELSE 0 END) AS cha
         FROM ervas
     """).fetchone()
     return dict(rows) if rows else {"total":0,"defumacao":0,"banho":0,"cha":0}
@@ -351,11 +498,11 @@ def api_ervas():
         params.append(cat)
     if q:
         sql += """ AND (
-            lower(name) LIKE ? OR lower(sci) LIKE ? OR lower(desc) LIKE ? OR
-            lower(spiritual) LIKE ? OR lower(bath_uses) LIKE ? OR
-            lower(tea_uses) LIKE ? OR lower(orixas) LIKE ?
+            normalize_search(name) LIKE ? OR normalize_search(sci) LIKE ? OR normalize_search("desc") LIKE ? OR
+            normalize_search(spiritual) LIKE ? OR normalize_search(bath_uses) LIKE ? OR
+            normalize_search(tea_uses) LIKE ? OR normalize_search(orixas) LIKE ?
         )"""
-        like = f"%{q}%"
+        like = f"%{normalize_search(q)}%"
         params.extend([like] * 7)
 
     sql += " ORDER BY name"
@@ -369,6 +516,14 @@ def api_erva_detalhe(herb_id):
     if not row:
         return jsonify({"error": "Não encontrado"}), 404
     return jsonify(public_herb_dict(row))
+
+@app.route("/ervas/<int:herb_id>")
+def herb_detail(herb_id):
+    db = get_db()
+    row = db.execute("SELECT * FROM ervas WHERE id = ?", (herb_id,)).fetchone()
+    if not row:
+        abort(404)
+    return render_template("herb_detail.html", herb=public_herb_dict(row))
 
 @app.route("/api/comparar", methods=["POST"])
 def api_comparar():
@@ -541,7 +696,7 @@ def admin_editar(herb_id):
 
         db.execute("""
             UPDATE ervas SET
-              name=?,sci=?,emoji=?,temp=?,elem=?,cat=?,desc=?,spiritual=?,
+              name=?,sci=?,emoji=?,temp=?,elem=?,cat=?,"desc"=?,spiritual=?,
               bath_uses=?,tea_uses=?,can_fumigate=?,fumig=?,orixas=?,
               compat=?,incompat=?,preparo=?,img_url=?,recommended=?,contraindications=?,medical_sources=?
             WHERE id=?
@@ -1876,7 +2031,8 @@ def _get_seed_data():
 # ── Inicialização e execução ──────────────────────────────────────────────────
 
 # Também executado quando o módulo é carregado pelo Gunicorn.
-init_db()
+if not DATABASE_URL:
+    init_db()
 
 if __name__ == "__main__":
     run_port = int(os.environ.get("PORT", "5000"))
