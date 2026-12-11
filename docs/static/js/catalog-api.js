@@ -68,6 +68,13 @@ function normalizeCatalog(value) {
   return String(value ?? '').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+const catalogCollections = {
+  'folhas-flores': { label:'Folhas e flores', categories:['folha','flor'] },
+  'cascas-resinas': { label:'Cascas e resinas', categories:['casca','resina'] },
+  'raizes-sementes': { label:'Raízes e sementes', categories:['raiz','semente'] },
+  orixas: { label:'Registros por orixá', hasOrixas:true }
+};
+
 async function catalogRequest(path, options) {
   const url = new URL(path, location.origin);
   const rows = await catalogRows();
@@ -89,7 +96,12 @@ async function catalogRequest(path, options) {
     if (!data) throw new Error('Ficha não encontrada.');
   } else {
     const term = normalizeCatalog(url.searchParams.get('q'));
-    data = rows.filter(row => ['temp','elem','cat'].every(field => {
+    const filterOrixa = url.searchParams.get('orixa');
+    const collection = catalogCollections[url.searchParams.get('colecao')];
+    data = rows.filter(row => (!filterOrixa || row.orixas.includes(filterOrixa))
+      && (!collection?.categories || collection.categories.includes(row.cat))
+      && (!collection?.hasOrixas || row.orixas.length)
+      && ['temp','elem','cat'].every(field => {
       const value = url.searchParams.get(field);
       return !value || row[field] === value;
     }) && [row.name,row.sci,row.desc,row.spiritual,...row.bath_uses,...row.tea_uses,...row.orixas]

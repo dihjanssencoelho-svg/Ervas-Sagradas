@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=7">
+  <link rel="stylesheet" href="./static/css/styles.css?v=colecoes1">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -59,7 +59,8 @@
       <label class="search-label" for="search">O que você quer conhecer?</label>
       <div class="search-row">
         <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="Busque por nome, orixá ou característica…" autocomplete="off">
+        <input id="search" type="search" placeholder="Busque por nome, orixá ou característica…" list="search-suggestions" autocomplete="off">
+        <datalist id="search-suggestions"></datalist>
         <a class="search-submit" href="#catalogo">Buscar</a>
       </div>
     </div>
@@ -70,6 +71,16 @@
     <article class="dashboard-card"><span>Registros culturais de banho</span><strong id="dash-banho">—</strong></article>
     <article class="dashboard-card"><span>Registros culturais de chá</span><strong id="dash-cha">—</strong></article>
     <article class="dashboard-card"><span>Registros culturais de defumação</span><strong id="dash-defumacao">—</strong></article>
+  </section>
+
+  <section class="catalog-collections" aria-labelledby="collections-title">
+    <h2 id="collections-title">Explore por coleção</h2>
+    <div class="collection-grid">
+      <a href="?colecao=folhas-flores#catalogo">Folhas e flores</a>
+      <a href="?colecao=cascas-resinas#catalogo">Cascas e resinas</a>
+      <a href="?colecao=raizes-sementes#catalogo">Raízes e sementes</a>
+      <a href="?colecao=orixas#catalogo">Registros por orixá</a>
+    </div>
   </section>
 
   <section class="controls" id="catalogo" aria-label="Explorar catálogo">
@@ -91,6 +102,11 @@
       <label class="filter-group"><span>Temperatura registrada</span><select id="filter-temp"><option value="">Todas</option><option value="quente">Quente</option><option value="fria">Fria</option><option value="morna">Morna</option><option value="neutra">Neutra</option></select></label>
       <label class="filter-group"><span>Elemento registrado</span><select id="filter-elem"><option value="">Todos</option><option value="fogo">Fogo</option><option value="água">Água</option><option value="terra">Terra</option><option value="ar">Ar</option></select></label>
       <label class="filter-group"><span>Parte ou categoria</span><select id="filter-cat"><option value="">Todas</option><option value="erva">Erva</option><option value="folha">Folha</option><option value="flor">Flor</option><option value="raiz">Raiz</option><option value="casca">Casca</option><option value="resina">Resina</option><option value="semente">Semente</option><option value="fruto">Fruto</option><option value="liquido">Líquido / hidrolato</option></select></label>
+      <label class="filter-group"><span>Orixá registrado</span><select id="filter-orixa"><option value="">Todos</option></select></label>
+      <div class="filter-actions">
+        <p id="active-collection" hidden></p>
+        <button id="clear-filters" class="action-btn" type="button">Limpar filtros</button>
+      </div>
       <p class="count-badge" aria-live="polite">Exibindo <strong id="showing-count">—</strong> itens</p>
     </div>
     <section id="compare-panel" class="compare-panel hidden">
@@ -103,6 +119,7 @@
 
   <section class="catalog-results" aria-label="Resultados">
     <div id="herb-grid" class="herb-grid"></div>
+    <div class="catalog-more"><button id="load-more" class="action-btn" type="button" hidden>Carregar mais fichas</button></div>
     <div id="ritual-grid" class="ritual-grid hidden"></div>
   </section>
 
@@ -126,7 +143,7 @@
 
   </div>
   <script src="./static/js/theme.js?v=2"></script>
-  <script src="./static/js/catalog-api.js"></script>
-  <script src="./static/js/app.js?v=pages"></script>
+  <script src="./static/js/catalog-api.js?v=colecoes1"></script>
+  <script src="./static/js/app.js?v=colecoes1"></script>
 </body>
 </html>

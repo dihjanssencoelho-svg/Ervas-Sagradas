@@ -104,12 +104,18 @@ let activeTab        = 'ervas';
 let selectedHerbIds  = new Set();
 let lastFocusedCard  = null;
 let fetchTimer       = null;
-let loadedHerbs      = [];
+let loadedHerbs = [];
+const catalogFilters = { q:'search', temp:'filter-temp', elem:'filter-elem', cat:'filter-cat', orixa:'filter-orixa' };
+let collection = '';
+let visibleLimit = 24;
+let requestVersion = 0;
+let filterOrixa = '';
 
 // ── Init ───────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   setupTabs();
   setupFilters();
+  setupCatalogNavigation();
   setupModal();
   setupCompare();
   applyFilters();
@@ -136,11 +142,50 @@ function setupTabs() {
 
 // ── Filtros ────────────────────────────────────────────────────
 function setupFilters() {
-  ['search','filter-temp','filter-elem','filter-cat'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('input',  debounceFilter);
-    el.addEventListener('change', debounceFilter);
+  const params = new URLSearchParams(location.search);
+  const initialCollection = params.get('colecao');
+  collection = Object.hasOwn(catalogCollections, initialCollection) ? initialCollection : '';
+  filterOrixa = params.get('orixa') || '';
+  for (const [key, id] of Object.entries(catalogFilters)) {
+    const field = document.getElementById(id);
+    if (key !== 'orixa') field.value = params.get(key) || '';
+    field.addEventListener('input', debounceFilter);
+    field.addEventListener('change', debounceFilter);
+  }
+  catalogRows().then(rows => {
+    const names = [...new Set(rows.flatMap(row => [row.name, row.sci]).filter(Boolean))];
+    const suggestions = document.getElementById('search-suggestions');
+    suggestions.replaceChildren(...names.map(name => new Option(name, name)));
+    const orixas = [...new Set(rows.flatMap(row => row.orixas))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const select = document.getElementById('filter-orixa');
+    select.append(...orixas.map(name => new Option(name, name)));
+    if (!select.value) select.value = filterOrixa;
+  }).catch(() => {});
+}
+
+function setupCatalogNavigation() {
+  document.getElementById('clear-filters').addEventListener('click', () => {
+    for (const id of Object.values(catalogFilters)) document.getElementById(id).value = '';
+    filterOrixa = '';
+    collection = '';
+    applyFilters();
+  });
+  document.getElementById('load-more').addEventListener('click', () => {
+    const firstNew = visibleLimit;
+    visibleLimit += 24;
+    renderHerbs(loadedHerbs);
+    document.querySelectorAll('#herb-grid .herb-card')[firstNew]?.focus();
+  });
+  function submitSearch() {
+    clearTimeout(fetchTimer);
+    document.querySelector('.tab-btn[data-tab="ervas"]').click();
+  }
+  document.querySelector('.search-submit').addEventListener('click', submitSearch);
+  document.getElementById('search').addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      document.querySelector('.search-submit').click();
+    }
   });
 }
 
@@ -155,11 +200,6 @@ function applyFilters() {
   const herbGrid      = document.getElementById('herb-grid');
   const ritualGrid    = document.getElementById('ritual-grid');
 
-  // Abas de rituais
-  if (['banho','chas','defumacao','rituais'].includes(activeTab) && activeTab !== 'banho') {
-    // "rituais" mostra todos os 3 grupos
-  }
-
   const isHerbTab    = activeTab === 'ervas';
   const isRitualOnly = ['rituais'].includes(activeTab);
   const isSubRitual  = ['banho','chas','defumacao'].includes(activeTab);
@@ -169,6 +209,7 @@ function applyFilters() {
   if (herbGrid)      herbGrid.classList.toggle('hidden', !isHerbTab);
   if (ritualGrid)    ritualGrid.classList.toggle('hidden', isHerbTab);
 
+  document.querySelector('.catalog-more').hidden = !isHerbTab;
   if (isHerbTab) {
     fetchHerbs();
   } else if (isRitualOnly) {
@@ -180,24 +221,43 @@ function applyFilters() {
 
 // ── Fetch ervas via API ────────────────────────────────────────
 function fetchHerbs() {
-  const q    = document.getElementById('search')?.value.trim()      || '';
-  const temp = document.getElementById('filter-temp')?.value        || '';
-  const elem = document.getElementById('filter-elem')?.value        || '';
-  const cat  = document.getElementById('filter-cat')?.value         || '';
+  const version = ++requestVersion;
+  const params = new URLSearchParams();
+  for (const [key, id] of Object.entries(catalogFilters)) {
+    const field = document.getElementById(id);
+    const value = key === 'orixa' && field.options.length === 1 ? filterOrixa : field.value.trim();
+    if (value) params.set(key, value);
+  }
+  if (collection) params.set('colecao', collection);
+  const current = new URL(location.href);
+  for (const key of [...Object.keys(catalogFilters), 'colecao']) {
+    current.searchParams.delete(key);
+    if (params.has(key)) current.searchParams.set(key, params.get(key));
+  }
+  history.replaceState(null, '', current);
 
-  const params = new URLSearchParams({ tab:'ervas', q, temp, elem, cat });
-
+  const activeCollection = document.getElementById('active-collection');
+  activeCollection.textContent = catalogCollections[collection]?.label || '';
+  activeCollection.hidden = !collection;
+  visibleLimit = 24;
   catalogRequest('/api/ervas?' + params)
     .then(r => r.json())
     .then(herbs => {
+      if (version !== requestVersion) return;
       loadedHerbs = herbs;
-      document.getElementById('showing-count').textContent = herbs.length;
       renderHerbs(herbs);
     })
     .catch(() => {
-      const grid = document.getElementById('herb-grid');
-      if (grid) grid.innerHTML = '<div class="no-results">Erro ao carregar itens. Tente recarregar a página.</div>';
+      if (version !== requestVersion) return;
+      document.getElementById('load-more').hidden = true;
+      document.getElementById('herb-grid').innerHTML = '<div class="no-results">Erro ao carregar itens. Tente recarregar a página.</div>';
     });
+}
+
+function detailHref(id) {
+  const url = new URL(location.href);
+  url.searchParams.set('erva', id);
+  return url.pathname + url.search + '#catalogo';
 }
 
 // ── Renderizar cards ────────────────────────────────────────────
@@ -205,13 +265,17 @@ function renderHerbs(herbs) {
   const grid = document.getElementById('herb-grid');
   if (!grid) return;
 
+  const shown = Math.min(visibleLimit, herbs.length);
+  document.getElementById('showing-count').textContent = shown + ' de ' + herbs.length;
+  document.getElementById('load-more').hidden = shown >= herbs.length;
+
   if (!herbs.length) {
     grid.innerHTML = '<div class="no-results">Nenhum item encontrado. Tente outros filtros ou termos.</div>';
     updateComparePanel([]);
     return;
   }
 
-  grid.innerHTML = herbs.map(herbCardHTML).join('');
+  grid.innerHTML = herbs.slice(0, visibleLimit).map(herbCardHTML).join('');
 
   grid.querySelectorAll('.herb-card').forEach(card => {
     const id = Number(card.dataset.id);
@@ -224,7 +288,7 @@ function renderHerbs(herbs) {
       openModal(id);
     });
     card.addEventListener('keydown', e => {
-      if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.card-select, .detail-link')) {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.card-select, .detail-link, .image-credit')) {
         e.preventDefault();
         openModal(id);
       }
@@ -275,7 +339,7 @@ function herbCardHTML(h) {
         <span class="orixas-text">${escHtml((h.orixas||[]).join(', '))}</span>
       </div>
       <span class="tag badge-cat">${escHtml(categoryLabel(h.cat))}</span>
-      <a class="detail-link" href="./?erva=${h.id}">Ver ficha completa <span aria-hidden="true">→</span></a>
+      <a class="detail-link" href="${escHtml(detailHref(h.id))}">Ver ficha completa <span aria-hidden="true">→</span></a>
     </div>
   </article>`;
 }
@@ -473,20 +537,23 @@ function renderModal(h) {
     `<span class="modal-badge badge-temp">${escHtml(h.temp||'')}</span>`,
   ].join('');
 
-  // Seções
-  let sec = '';
-  if (h.desc)             sec += sectionHTML('Descrição cultural', h.desc);
-  if (h.spiritual)        sec += sectionHTML('Associações espirituais', h.spiritual);
-  if (h.bath_uses?.length) sec += listSection('🚿 Usos em Banho', h.bath_uses, 'use-chip');
-  if (h.tea_uses?.length)  sec += listSection('🍵 Usos internos relatados (não avaliados)', h.tea_uses, 'use-chip');
-  if (h.can_fumigate && h.fumig) sec += sectionHTML('🔥 Defumação', h.fumig);
-  if (h.orixas?.length)   sec += badgeSection('🌟 Orixás', h.orixas.map(o => ({label:o, color:ORIXA_COLORS[o]||'#5a8a68'})));
-  if (h.compat?.length || h.incompat?.length) sec += compatSection(h.compat, h.incompat);
-  if (h.preparo)          sec += sectionHTML('📝 Preparo', h.preparo);
-  sec += sectionHTML('Contraindicações e limites', h.contraindications || 'Não avaliados individualmente; não presumir segurança para ingestão ou uso tópico.');
-  sec += sectionHTML('Fontes específicas', h.medical_sources || 'Sem referência específica revisada para esta espécie.');
-
-  document.getElementById('modal-sections').innerHTML = sec;
+  const botany = sectionHTML('Nome científico', h.sci || 'Identificação não registrada.')
+    + sectionHTML('Parte ou categoria', categoryLabel(h.cat) || 'Não registrada.');
+  let culture = h.desc ? sectionHTML('Descrição do registro', h.desc) : '';
+  if (h.spiritual) culture += sectionHTML('Associações espirituais', h.spiritual);
+  if (h.orixas.length) culture += badgeSection('Orixás citados', h.orixas.map(o => ({label:o, color:ORIXA_COLORS[o]||'#5a8a68'})));
+  if (h.compat.length || h.incompat.length) culture += compatSection(h.compat, h.incompat);
+  const sources = h.medical_sources || 'Sem referência específica revisada para esta espécie.';
+  const links = escHtml(sources).replace(/https:\/\/[^\s<]+/g, escaped => {
+    const href = escaped.replace(/[.,;]+$/, '');
+    return '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + href + '</a>' + escaped.slice(href.length);
+  });
+  const safety = sectionHTML('Limites e segurança', h.contraindications || 'Segurança de uso não avaliada.')
+    + '<div class="modal-section"><h3>Fontes da ficha</h3><p class="herb-sources">' + links + '</p></div>';
+  document.getElementById('modal-sections').innerHTML =
+    '<section class="ficha-group"><h3>Identificação botânica</h3>' + botany + '</section>'
+    + '<section class="ficha-group"><h3>Registros culturais e contexto</h3>' + (culture || '<p>Sem registro cultural documentado nesta ficha.</p>') + '</section>'
+    + '<section class="ficha-group"><h3>Fontes e segurança</h3>' + safety + '</section>';
 
   const overlay = document.getElementById('modal-overlay');
   overlay.classList.add('open');
@@ -498,7 +565,12 @@ function renderModal(h) {
 
 function closeModal() {
   const overlay = document.getElementById('modal-overlay');
-  if (!overlay) return;
+  if (!overlay?.classList.contains('open')) return;
+  const url = new URL(location.href);
+  if (url.searchParams.has('erva')) {
+    url.searchParams.delete('erva');
+    history.replaceState(null, '', url);
+  }
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
@@ -550,8 +622,9 @@ function commonsFilePageUrl(imageUrl) {
       const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/ /g, '_');
       return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(filename);
     }
-    if (image.hostname !== 'upload.wikimedia.org') return '';
-    const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/^\d+px-/, '').replace(/ /g, '_');
+    if (!['upload.wikimedia.org', 'thumb.wikimedia.org'].includes(image.hostname)) return '';
+    const segments = image.pathname.split('/');
+    const filename = decodeURIComponent(image.pathname.includes('/thumb/') ? segments.at(-2) : segments.at(-1)).replace(/ /g, '_');
     return `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename)}`;
   } catch (_) {
     return '';
@@ -562,8 +635,8 @@ function handleImageError(img) {
   if (!img.dataset.originalFallback) {
     try {
       const imageUrl = new URL(img.src, window.location.href);
-      if (imageUrl.hostname === 'upload.wikimedia.org' && imageUrl.pathname.includes('/thumb/')) {
-        const filename = decodeURIComponent(imageUrl.pathname.split('/').pop()).replace(/^\d+px-/, '');
+      if (['upload.wikimedia.org', 'thumb.wikimedia.org'].includes(imageUrl.hostname) && imageUrl.pathname.includes('/thumb/')) {
+        const filename = decodeURIComponent(imageUrl.pathname.split('/').at(-2));
         img.dataset.originalFallback = '1';
         img.src = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(filename)}`;
         return;
