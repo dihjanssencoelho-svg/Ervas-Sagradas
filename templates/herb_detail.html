@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ herb.name }}{% if herb.sci %} ({{ herb.sci }}){% endif %} · Ervas Sagradas{% endblock %}
+{% block content %}
+<main class="herb-detail-page">
+  <a class="detail-back" href="{{ url_for('index') }}#catalogo">← Voltar ao catálogo</a>
+  <article class="herb-detail">
+    <div class="detail-media">
+      {% if herb.img_url %}<img src="{{ herb.img_url }}" alt="{{ herb.name }}{% if herb.sci %}, {{ herb.sci }}{% endif %}" onerror="handleImageError(this)">{% else %}<div class="detail-placeholder">{{ herb.emoji or '🌿' }}</div>{% endif %}
+    </div>
+    <div class="detail-content">
+      <span class="hero-eyebrow">FICHA BOTÂNICA E CULTURAL</span>
+      <h1>{{ herb.name }}</h1>
+      {% if herb.sci %}<p class="detail-sci">{{ herb.sci }}</p>{% endif %}
+      <p class="detail-description">{{ herb.desc or 'Ainda não há descrição cadastrada para este item.' }}</p>
+      <div class="detail-tags">
+        {% if herb.cat %}<span class="tag">{{ herb.cat|capitalize }}</span>{% endif %}
+        {% if herb.temp %}<span class="tag">Temperatura registrada: {{ herb.temp }}</span>{% endif %}
+        {% if herb.elem %}<span class="tag">Elemento registrado: {{ herb.elem }}</span>{% endif %}
+      </div>
+    </div>
+  </article>
+
+  <section class="detail-sections" aria-label="Informações da ficha">
+    {% if herb.spiritual %}<article class="detail-section"><h2>Associações culturais e espirituais</h2><p>{{ herb.spiritual }}</p></article>{% endif %}
+    {% if herb.orixas %}<article class="detail-section"><h2>Orixás associados no registro</h2><p>{{ herb.orixas|join(', ') }}</p></article>{% endif %}
+    {% if herb.bath_uses %}<article class="detail-section"><h2>Registros culturais relacionados a banho</h2><p>{{ herb.bath_uses|join(', ') }}</p></article>{% endif %}
+    {% if herb.tea_uses %}<article class="detail-section"><h2>Registros culturais relacionados a chá</h2><p>{{ herb.tea_uses|join(', ') }}</p></article>{% endif %}
+    {% if herb.can_fumigate and herb.fumig %}<article class="detail-section"><h2>Registro de defumação</h2><p>{{ herb.fumig }}</p></article>{% endif %}
+    <article class="detail-section"><h2>Limites e segurança</h2><p>{{ herb.contraindications or 'Não avaliadas individualmente. Não presumir segurança para ingestão ou uso tópico.' }}</p></article>
+    <article class="detail-section"><h2>Fontes cadastradas</h2><p class="source-text">{{ herb.medical_sources or 'Ainda não há referência específica revisada para esta espécie.' }}</p></article>
+  </section>
+  <p class="detail-note">As associações culturais registradas podem variar entre comunidades. Esta ficha é informativa e não substitui orientação profissional de saúde.</p>
+</main>
+{% endblock %}
