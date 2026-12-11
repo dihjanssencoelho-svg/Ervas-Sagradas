@@ -222,7 +222,7 @@ function renderHerbs(herbs) {
       openModal(id);
     });
     card.addEventListener('keydown', e => {
-      if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.card-select')) {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.card-select, .detail-link')) {
         e.preventDefault();
         openModal(id);
       }
