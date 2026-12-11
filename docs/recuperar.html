@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Recuperar senha · Ervas Sagradas</title>
+  <link rel="stylesheet" href="./static/css/styles.css">
+  <script defer src="./static/js/catalog-api.js"></script>
+  <script defer src="./static/js/recuperar.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="section-panel">
+      <h1>Recuperar senha administrativa</h1>
+      <p id="recovery-status" role="status" aria-live="polite"></p>
+      <form id="recovery-request" class="admin-form" hidden>
+        <label>E-mail da conta <input name="email" type="email" autocomplete="email" required></label>
+        <button class="action-btn btn-green">Enviar link de recuperação</button>
+      </form>
+      <form id="recovery-reset" class="admin-form" hidden>
+        <label>Nova senha <input name="password" type="password" minlength="12" autocomplete="new-password" required></label>
+        <label>Confirme a nova senha <input name="confirmation" type="password" minlength="12" autocomplete="new-password" required></label>
+        <button class="action-btn btn-green">Salvar nova senha</button>
+      </form>
+      <p><a href="./admin.html">Voltar ao painel</a></p>
+    </section>
+  </main>
+</body>
+</html>
