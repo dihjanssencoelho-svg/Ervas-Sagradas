@@ -544,8 +544,12 @@ function commonsFilePageUrl(imageUrl) {
   if (!imageUrl) return '';
   try {
     const image = new URL(imageUrl, window.location.href);
+    if (image.hostname === 'commons.wikimedia.org' && image.pathname.includes('/wiki/Special:FilePath/')) {
+      const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/ /g, '_');
+      return 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(filename);
+    }
     if (image.hostname !== 'upload.wikimedia.org') return '';
-    const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/^\d+px-/, '').replace(/ /g, '_');
+    const filename = decodeURIComponent(image.pathname.split('/').pop()).replace(/^\\d+px-/, '').replace(/ /g, '_');
     return `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(filename)}`;
   } catch (_) {
     return '';
