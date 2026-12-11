@@ -715,3 +715,22 @@ body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans
   .tabs { overflow-x:auto; flex-wrap:nowrap; }
   .tab-btn { flex:0 0 auto; }
 }
+
+.herb-card .card-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.detail-link { color:var(--clay); font-size:.82rem; font-weight:700; text-decoration:none; }
+.detail-link:hover { text-decoration:underline; }
+.herb-detail-page { max-width:1100px; margin:44px auto 80px; }
+.detail-back { display:inline-block; margin-bottom:24px; color:var(--forest); font-weight:700; text-decoration:none; }
+.herb-detail { display:grid; grid-template-columns:minmax(280px,.9fr) 1.1fr; gap:clamp(24px,5vw,60px); align-items:center; padding:clamp(22px,4vw,48px); border-radius:20px; background:var(--paper-card); }
+.detail-media img { width:100%; max-height:460px; object-fit:cover; border-radius:16px; }
+.detail-placeholder { min-height:300px; display:grid; place-items:center; border-radius:16px; background:#e9ece1; font-size:5rem; }
+.detail-content h1 { margin:10px 0 4px; color:var(--forest); font:600 clamp(2.5rem,5vw,4rem)/1.05 "Playfair Display",Georgia,serif; }
+.detail-sci { color:var(--muted-ink); font:italic 1.1rem Georgia,serif; }
+.detail-description,.detail-section p { color:var(--muted-ink); line-height:1.75; }
+.detail-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+.detail-sections { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px; }
+.detail-section { padding:22px; border:1px solid #e5e2d8; border-radius:14px; background:var(--paper-card); }
+.detail-section h2 { margin:0; color:var(--forest); font:600 1.2rem "Playfair Display",Georgia,serif; }
+.detail-section p { white-space:pre-wrap; }
+.detail-note { margin-top:20px; color:var(--muted-ink); font-size:.88rem; line-height:1.65; }
+@media(max-width:720px) { .herb-detail-page { margin:24px auto 48px; } .herb-detail { grid-template-columns:1fr; } .detail-media img { max-height:280px; } .detail-sections { grid-template-columns:1fr; } }
