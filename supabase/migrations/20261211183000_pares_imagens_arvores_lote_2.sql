@@ -37,7 +37,7 @@ set img_url = 'https://commons.wikimedia.org/wiki/Special:FilePath/%C3%81rbol_de
     img_leaf_credit = 'Eiku · CC BY-SA 4.0',
     medical_sources = concat_ws(E'\n', nullif(medical_sources, ''),
       'Créditos das imagens — planta inteira: A01701617, “Árbol de limón.jpg”, Wikimedia Commons, CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:%C3%81rbol_de_lim%C3%B3n.jpg',
-      'Detalhe da folha: Eiku, “Citrus limon - leaf with winged petiole.jpg”, Wikimedia Commons, CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:Citrus_limon_-_leaf_with_winged_petiol e.jpg')
+      'Detalhe da folha: Eiku, “Citrus limon - leaf with winged petiole.jpg”, Wikimedia Commons, CC BY-SA 4.0: https://commons.wikimedia.org/wiki/File:Citrus_limon_-_leaf_with_winged_petiole.jpg')
 where id = 123 and sci = 'Citrus × limon';
 
 update ervas_catalogo.ervas
