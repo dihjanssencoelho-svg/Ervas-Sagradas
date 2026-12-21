@@ -411,9 +411,12 @@ function compareSelectedItems() {
         </div>
         <p>${escHtml(h.desc||'Sem descrição.')}</p>
         <div class="compare-card-details">
-          <span>Registro cultural de banho (não é instrução): ${escHtml((h.bath_uses||[]).join(', ')||'—')}</span>
-          <span>Registro cultural de chá (não é recomendação de consumo): ${escHtml((h.tea_uses||[]).join(', ')||'—')}</span>
-          <span>Orixás: ${escHtml((h.orixas||[]).join(', ')||'—')}</span>
+          <span><strong>Parte/categoria:</strong> ${escHtml(categoryLabel(h.cat)||'Não registrada')}</span>
+          <span><strong>Nomes relacionados:</strong> ${escHtml((h.aliases||[]).join(', ')||'Não registrados')}</span>
+          <span><strong>Banho:</strong> ${escHtml((h.bath_uses||[]).join(', ')||'Sem registro')}</span>
+          <span><strong>Chá:</strong> ${escHtml((h.tea_uses||[]).join(', ')||'Sem registro')}</span>
+          <span><strong>Defumação:</strong> ${h.can_fumigate ? 'Registro cultural presente' : 'Sem registro'}</span>
+          <span><strong>Orixás:</strong> ${escHtml((h.orixas||[]).join(', ')||'Não registrados')}</span>
         </div>
       </article>`
     ).join('');
@@ -497,10 +500,23 @@ function setupModal() {
     if (e.target.id === 'modal-overlay') closeModal();
   });
   document.getElementById('modal-close-btn')?.addEventListener('click', closeModal);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.addEventListener('keydown', e => {
+    const overlay = document.getElementById('modal-overlay');
+    if (!overlay?.classList.contains('open')) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    const dialog = document.getElementById('modal-content');
+    const focusable = [...dialog.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      .filter(el => !el.hidden && el.getClientRects().length);
+    if (!focusable.length) { e.preventDefault(); dialog.focus(); return; }
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 }
 
 function openModal(id) {
+  lastFocusedCard = document.activeElement;
   catalogRequest(`/api/ervas/${id}`)
     .then(r => r.json())
     .then(h => renderModal(h))
@@ -573,6 +589,7 @@ function renderModal(h) {
   const overlay = document.getElementById('modal-overlay');
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden', 'false');
+  document.getElementById('modal-close-btn')?.focus();
   document.body.style.overflow = 'hidden';
   lastFocusedCard = document.activeElement;
   document.getElementById('modal-close-btn')?.focus();
