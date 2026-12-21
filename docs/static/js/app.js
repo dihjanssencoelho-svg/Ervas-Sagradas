@@ -103,6 +103,7 @@ const RITUALS = {
 let activeTab        = 'ervas';
 let selectedHerbIds  = new Set();
 let lastFocusedCard  = null;
+let lastFocusedCardId = null;
 let fetchTimer       = null;
 let loadedHerbs = [];
 const catalogFilters = { q:'search', temp:'filter-temp', elem:'filter-elem', cat:'filter-cat', orixa:'filter-orixa' };
@@ -516,6 +517,7 @@ function setupModal() {
 }
 
 function openModal(id) {
+  lastFocusedCardId = id;
   lastFocusedCard = document.querySelector(`.herb-card[data-id="${id}"]`) || document.activeElement;
   catalogRequest(`/api/ervas/${id}`)
     .then(r => r.json())
@@ -606,8 +608,10 @@ function closeModal() {
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
-  lastFocusedCard?.focus();
+  const focusTarget = lastFocusedCard || document.querySelector(`.herb-card[data-id="${lastFocusedCardId}"]`);
   lastFocusedCard = null;
+  lastFocusedCardId = null;
+  requestAnimationFrame(() => focusTarget?.focus());
 }
 
 // ── Helpers de renderização ─────────────────────────────────────
