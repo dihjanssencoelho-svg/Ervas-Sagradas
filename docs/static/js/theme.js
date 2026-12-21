@@ -4,7 +4,7 @@
   if (!btn) return;
 
   function getTheme() {
-    return localStorage.getItem('herbAppTheme') || 'light';
+    return localStorage.getItem('herbAppTheme') || 'dark';
   }
 
   function applyTheme(theme) {
