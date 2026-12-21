@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=passo6">
+  <link rel="stylesheet" href="./static/css/styles.css?v=passo7">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -60,10 +60,11 @@
       <label class="search-label" for="search">O que você quer conhecer?</label>
       <div class="search-row">
         <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="Busque por nome, orixá ou característica…" list="search-suggestions" autocomplete="off">
+        <input id="search" type="search" placeholder="Busque por nome, orixá ou característica…" list="search-suggestions" autocomplete="off" aria-describedby="search-help">
         <datalist id="search-suggestions"></datalist>
         <a class="search-submit" href="#catalogo">Buscar</a>
       </div>
+      <p id="search-help" class="search-help">A busca considera nomes científicos, nomes relacionados e orixás cadastrados.</p>
     </div>
   </section>
 
@@ -169,6 +170,6 @@
   </div>
   <script src="./static/js/theme.js?v=2"></script>
   <script src="./static/js/catalog-api.js?v=passo4"></script>
-  <script src="./static/js/app.js?v=passo8"></script>
+  <script src="./static/js/app.js?v=passo9"></script>
 </body>
 </html>
