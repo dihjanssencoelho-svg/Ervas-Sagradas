@@ -608,7 +608,7 @@ function closeModal() {
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
-  const focusTarget = lastFocusedCard || document.querySelector(`.herb-card[data-id="${lastFocusedCardId}"]`);
+  const focusTarget = lastFocusedCard?.querySelector('.detail-link') || lastFocusedCard || document.querySelector(`.herb-card[data-id="${lastFocusedCardId}"] .detail-link`);
   lastFocusedCard = null;
   lastFocusedCardId = null;
   setTimeout(() => { if (focusTarget?.isConnected) focusTarget.focus({ preventScroll: true }); }, 350);
