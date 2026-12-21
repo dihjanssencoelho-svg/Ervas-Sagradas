@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="light">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=passo7">
+  <link rel="stylesheet" href="./static/css/styles.css?v=atlas1">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
-      document.documentElement.dataset.theme = t || 'light';
+      document.documentElement.dataset.theme = t || 'dark';
     } catch(e) { document.documentElement.dataset.theme = 'light'; }
   </script>
 </head>
@@ -47,9 +47,9 @@
   <section class="hero hero-dashboard" id="inicio">
     <div class="hero-copy">
       <span class="hero-eyebrow">UM ACERVO PARA EXPLORAR</span>
-      <h1>Conheça as ervas, suas histórias e tradições</h1>
-      <p>Explore plantas e ingredientes por seus nomes, características botânicas e referências culturais documentadas.</p>
-      <a class="hero-link" href="#catalogo">Explorar o catálogo <span aria-hidden="true">↓</span></a>
+      <h1>Um acervo para explorar</h1>
+      <p>Conheça plantas, territórios e referências botânicas e culturais registradas no acervo.</p>
+      <a class="hero-link" href="#collections-title">Explorar coleções <span aria-hidden="true">↓</span></a>
     </div>
     <figure class="hero-visual">
       <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Rosemary_Plant.jpg/960px-Rosemary_Plant.jpg"
@@ -76,13 +76,14 @@
   </section>
 
   <section class="catalog-collections" aria-labelledby="collections-title">
-    <h2 id="collections-title">Explore por coleção</h2>
+    <h2 id="collections-title">Escolha um caminho</h2>
+    <p class="collection-intro">Explore o acervo por parte da planta, referência cultural ou origem.</p>
     <div class="collection-grid">
-      <a href="?colecao=folhas-flores#catalogo">Folhas e flores</a>
-      <a href="?colecao=cascas-resinas#catalogo">Cascas e resinas</a>
-      <a href="?colecao=raizes-sementes#catalogo">Raízes e sementes</a>
-      <a href="?colecao=orixas#catalogo">Registros por orixá</a>
-      <a href="?colecao=brasil#catalogo">Nativas do Brasil</a>
+      <a class="collection-tile collection-leaves" href="?colecao=folhas-flores#catalogo"><span class="collection-art" aria-hidden="true">❧</span><span class="collection-copy"><strong>Folhas e flores</strong><small>Registros por parte da planta</small></span><span class="collection-arrow" aria-hidden="true">↗</span></a>
+      <a class="collection-tile collection-bark" href="?colecao=cascas-resinas#catalogo"><span class="collection-art" aria-hidden="true">◌</span><span class="collection-copy"><strong>Cascas e resinas</strong><small>Materiais e formas botânicas</small></span><span class="collection-arrow" aria-hidden="true">↗</span></a>
+      <a class="collection-tile collection-roots" href="?colecao=raizes-sementes#catalogo"><span class="collection-art" aria-hidden="true">✺</span><span class="collection-copy"><strong>Raízes e sementes</strong><small>O que cresce sob a terra</small></span><span class="collection-arrow" aria-hidden="true">↗</span></a>
+      <a class="collection-tile collection-orixas" href="?colecao=orixas#catalogo"><span class="collection-art" aria-hidden="true">✧</span><span class="collection-copy"><strong>Registros por orixá</strong><small>Referências cadastradas no acervo</small></span><span class="collection-arrow" aria-hidden="true">↗</span></a>
+      <a class="collection-tile collection-brazil" href="?colecao=brasil#catalogo"><span class="collection-art" aria-hidden="true">⌖</span><span class="collection-copy"><strong>Nativas do Brasil</strong><small>Espécies sinalizadas no catálogo</small></span><span class="collection-arrow" aria-hidden="true">↗</span></a>
     </div>
   </section>
 
@@ -168,7 +169,7 @@
 </div>
 
   </div>
-  <script src="./static/js/theme.js?v=2"></script>
+  <script src="./static/js/theme.js?v=3"></script>
   <script src="./static/js/catalog-api.js?v=passo4"></script>
   <script src="./static/js/app.js?v=passo14"></script>
 </body>
