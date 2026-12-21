@@ -821,3 +821,31 @@ body { background: var(--paper); color: var(--ink); font-family: "DM Sans", sans
   .modal-image.has-image-pair { max-height:min(68vh,500px); }
   .modal-image .modal-photo img { max-height:150px; }
 }
+
+
+/* Acessibilidade e leitura confortável */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.search-help {
+  margin: .35rem 0 0;
+  color: var(--muted-ink, var(--muted));
+  font-size: .82rem;
+}
+#catalogo, #inicio, #sobre, #tradicoes { scroll-margin-top: 1rem; }
+@media (max-width: 640px) {
+  .app-shell { padding-inline: .75rem; }
+  .search-row { flex-wrap: wrap; }
+  .search-row input { min-width: 0; flex: 1 1 12rem; }
+  .search-submit { min-height: 44px; }
+  .filter-group select, .filter-group input { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
