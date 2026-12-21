@@ -516,7 +516,7 @@ function setupModal() {
 }
 
 function openModal(id) {
-  lastFocusedCard = document.activeElement;
+  lastFocusedCard = document.querySelector(`.herb-card[data-id="${id}"]`) || document.activeElement;
   catalogRequest(`/api/ervas/${id}`)
     .then(r => r.json())
     .then(h => renderModal(h))
