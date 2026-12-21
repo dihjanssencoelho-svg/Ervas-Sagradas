@@ -611,7 +611,7 @@ function closeModal() {
   const focusTarget = lastFocusedCard || document.querySelector(`.herb-card[data-id="${lastFocusedCardId}"]`);
   lastFocusedCard = null;
   lastFocusedCardId = null;
-  requestAnimationFrame(() => focusTarget?.focus());
+  setTimeout(() => { if (focusTarget?.isConnected) focusTarget.focus({ preventScroll: true }); }, 350);
 }
 
 // ── Helpers de renderização ─────────────────────────────────────
