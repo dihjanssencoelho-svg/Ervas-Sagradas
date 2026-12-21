@@ -153,7 +153,10 @@ function setupFilters() {
     field.addEventListener('change', debounceFilter);
   }
   catalogRows().then(rows => {
-    const names = [...new Set(rows.flatMap(row => [row.name, row.sci]).filter(Boolean))];
+    const names = [...new Set(rows.flatMap(row => [
+      row.name, row.sci, ...(row.aliases || []), ...(row.orixas || [])
+    ]).filter(value => typeof value === 'string' && value.trim()).map(value => value.trim()))]
+      .sort((a, b) => a.localeCompare(b, 'pt-BR')).slice(0, 200);
     const suggestions = document.getElementById('search-suggestions');
     suggestions.replaceChildren(...names.map(name => new Option(name, name)));
     const orixas = [...new Set(rows.flatMap(row => row.orixas))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
