@@ -383,6 +383,15 @@ function updateComparePanel(herbs) {
   if (btn) btn.disabled = selected.length < 2;
 }
 
+function spiritualMeaning(value) {
+  const text = String(value || '').trim();
+  if (/a descrição anterior continha alegação de saúde ou eficácia/i.test(text)) return '';
+  return text
+    .replace(/^Atribuição do acervo\s*[—-]\s*fonte cultural\/comunitária específica pendente;\s*não é universal:\s*/i, '')
+    .split(/\s*Descrição anterior do acervo \(não validada\):/i)[0]
+    .trim();
+}
+
 function compareSelectedItems() {
   const ids = [...selectedHerbIds];
   const result = document.getElementById('compare-result');
@@ -414,9 +423,10 @@ function compareSelectedItems() {
       const modeRecords = item.ritualRecords.length
         ? escHtml(item.ritualRecords.join(', '))
         : 'Sem registro para este tipo no acervo.';
-      const spiritual = item.spiritual
-        ? escHtml(item.spiritual)
-        : 'Não há descrição espiritual individual registrada nesta ficha.';
+      const meaning = spiritualMeaning(item.spiritual);
+      const spiritual = meaning
+        ? escHtml(meaning)
+        : 'Sem significado espiritual específico revisado nesta ficha.';
       return `
         <article class="compare-card">
           <div class="compare-card-header">
