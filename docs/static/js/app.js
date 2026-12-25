@@ -378,7 +378,7 @@ function updateComparePanel(herbs) {
   if (container) {
     container.innerHTML = selected.length
       ? selected.map(h => `<span class="compare-chip">✅ ${escHtml(h.name)}</span>`).join('')
-      : '<span class="compare-placeholder">Selecione até 3 itens na aba Todas para comparar.</span>';
+      : '<span class="compare-placeholder">Selecione de 2 a 7 ervas para ver a leitura.</span>';
   }
   if (btn) btn.disabled = selected.length < 2;
 }
