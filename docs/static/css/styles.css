@@ -1032,3 +1032,19 @@ body { background:var(--paper); color:var(--ink); }
 @media (prefers-reduced-motion:reduce) {
   .collection-tile,.herb-card,.hero-link,.search-submit { transition:none; }
 }
+
+.compare-type-label { display:block; margin:.55rem 0 .35rem; font-size:.82rem; color:var(--muted); font-weight:600; }
+.compare-type-select { width:min(100%,320px); min-height:44px; margin-bottom:.85rem; padding:.65rem .8rem; border:1px solid rgba(255,255,255,.16); border-radius:var(--radius-sm); color:var(--text); background:var(--surface); font:inherit; }
+.spiritual-summary { padding:1rem 1.1rem; margin:.9rem 0 1rem; border:1px solid rgba(201,168,76,.28); border-left:3px solid var(--accent); border-radius:var(--radius-sm); background:rgba(201,168,76,.07); }
+.spiritual-eyebrow { display:block; margin-bottom:.45rem; color:var(--accent); font-size:.68rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.spiritual-summary h4,.individual-title { margin:.2rem 0 .55rem; color:var(--text); font-size:1.08rem; }
+.spiritual-summary p { margin:.35rem 0; line-height:1.6; }
+.spiritual-scope { padding-top:.55rem; border-top:1px solid rgba(255,255,255,.09); font-size:.78rem!important; }
+.compare-herb-mark { display:grid; place-items:center; flex:0 0 2rem; width:2rem; height:2rem; border-radius:50%; color:var(--accent); background:rgba(201,168,76,.12); font-size:1.2rem; }
+.compare-card-details p { margin:.2rem 0; line-height:1.5; }
+.compare-loading,.compare-error { padding:.8rem 0; }
+.compare-error { color:#f87171!important; }
+@media (max-width:600px) {
+  .compare-type-select { width:100%; }
+  .spiritual-summary { padding:.85rem; }
+}
