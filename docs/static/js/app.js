@@ -285,7 +285,10 @@ function renderHerbs(herbs) {
     const id = Number(card.dataset.id);
 
     const cb = card.querySelector('.card-select input');
-    if (cb) cb.addEventListener('change', () => toggleHerbSelection(id, herbs));
+    if (cb) {
+      cb.disabled = !selectedHerbIds.has(id) && selectedHerbIds.size >= 7;
+      cb.addEventListener('change', () => toggleHerbSelection(id, herbs));
+    }
 
     card.addEventListener('click', e => {
       if (e.target.closest('.card-select, .image-credit, .detail-link')) return;
@@ -356,7 +359,7 @@ function toggleHerbSelection(id, herbs) {
   if (selectedHerbIds.has(id)) {
     selectedHerbIds.delete(id);
   } else {
-    if (selectedHerbIds.size >= 3) return;
+    if (selectedHerbIds.size >= 7) return;
     selectedHerbIds.add(id);
   }
   renderHerbs(herbs);
@@ -381,60 +384,66 @@ function updateComparePanel(herbs) {
 }
 
 function compareSelectedItems() {
-  const ids    = [...selectedHerbIds];
+  const ids = [...selectedHerbIds];
   const result = document.getElementById('compare-result');
-  if (!result || ids.length < 2) return;
+  const ritualType = document.getElementById('compare-type')?.value || 'banho';
+  if (!result || ids.length < 2 || ids.length > 7) return;
 
-  result.innerHTML = '<p style="color:var(--muted);font-size:.85rem">Analisando compatibilidade…</p>';
+  result.innerHTML = '<p class="compare-loading">Organizando as associações espirituais registradas…</p>';
 
   catalogRequest('/api/comparar', {
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ids})
+    body: JSON.stringify({ids, ritualType})
   })
   .then(r => r.json())
   .then(data => {
-    if (data.error) { result.innerHTML = `<p>${escHtml(data.error)}</p>`; return; }
+    if (data.error) { result.innerHTML = `<p class="compare-error">${escHtml(data.error)}</p>`; return; }
 
-    const cards = data.herbs.map(h => `
-      <article class="compare-card">
-        <div class="compare-card-header">
-          ${h.img_url ? `<img class="compare-thumb" src="${escHtml(h.img_url)}" alt="Foto de ${escHtml(h.name)}" loading="lazy" onerror="handleImageError(this)">` : `<span class="compare-thumb-fallback">${escHtml(h.emoji||'🌿')}</span>`}
-          <div>
-            <strong>${escHtml(h.name)}</strong>
-            <small>${escHtml(h.sci||'')}</small>
+    const combined = data.allAssociations.length
+      ? `<p>As fichas deste conjunto reúnem: <strong>${escHtml(data.allAssociations.join(', '))}</strong>.</p>`
+      : '<p>As fichas selecionadas ainda não têm associações espirituais cadastradas em comum no acervo.</p>';
+    const shared = data.sharedAssociations.length
+      ? `<p><strong>Registradas em todas as fichas:</strong> ${escHtml(data.sharedAssociations.join(', '))}.</p>`
+      : '<p><strong>Em comum:</strong> não há uma associação específica registrada em todas as fichas selecionadas.</p>';
+
+    const cards = data.individual.map(item => {
+      const modeRecords = item.ritualRecords.length
+        ? escHtml(item.ritualRecords.join(', '))
+        : 'Sem registro para este tipo no acervo.';
+      const associations = item.associations.length
+        ? escHtml(item.associations.join(', '))
+        : 'Sem associação espiritual individual cadastrada.';
+      const spiritual = item.spiritual
+        ? escHtml(item.spiritual)
+        : 'Não há descrição espiritual individual registrada nesta ficha.';
+      return `
+        <article class="compare-card">
+          <div class="compare-card-header">
+            <span class="compare-herb-mark" aria-hidden="true">❧</span>
+            <div><strong>${escHtml(item.name)}</strong><small>Associação individual registrada</small></div>
           </div>
-        </div>
-        <div class="compare-card-meta">
-          <span class="tag badge-elem-${h.elem}">Elemento atribuído: ${escHtml(h.elem||'')}</span>
-          <span class="tag temp-badge temp-${h.temp}" style="position:static">Temperatura atribuída: ${escHtml(h.temp||'')}</span>
-          <span class="tag badge-cat">${escHtml(categoryLabel(h.cat))}</span>
-        </div>
-        <p>${escHtml(h.desc||'Sem descrição.')}</p>
-        <div class="compare-card-details">
-          <span><strong>Parte/categoria:</strong> ${escHtml(categoryLabel(h.cat)||'Não registrada')}</span>
-          <span><strong>Nomes relacionados:</strong> ${escHtml((h.aliases||[]).join(', ')||'Não registrados')}</span>
-          <span><strong>Banho:</strong> ${escHtml((h.bath_uses||[]).join(', ')||'Sem registro')}</span>
-          <span><strong>Chá:</strong> ${escHtml((h.tea_uses||[]).join(', ')||'Sem registro')}</span>
-          <span><strong>Defumação:</strong> ${h.can_fumigate ? 'Registro cultural presente' : 'Sem registro'}</span>
-          <span><strong>Orixás:</strong> ${escHtml((h.orixas||[]).join(', ')||'Não registrados')}</span>
-        </div>
-      </article>`
-    ).join('');
-
-    const pairs = data.pairs.map(p => `
-      <div class="recommend-card">
-        <strong>${escHtml(p.a)} × ${escHtml(p.b)}</strong>
-        <p>${escHtml(p.reason)}</p>
-      </div>`
-    ).join('');
+          <div class="compare-card-details">
+            <p><strong>Registro de ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}:</strong> ${modeRecords}</p>
+            <p><strong>Significado espiritual:</strong> ${spiritual}</p>
+            <p><strong>Associações no acervo:</strong> ${associations}</p>
+          </div>
+        </article>`;
+    }).join('');
 
     result.innerHTML = `
-      <div class="compare-summary">${cards}</div>
-      <div class="compare-reasons">${pairs}</div>`;
+      <section class="spiritual-summary" aria-labelledby="spiritual-summary-title">
+        <span class="spiritual-eyebrow">${escHtml(data.ritualLabel)} · LEITURA DO ACERVO</span>
+        <h4 id="spiritual-summary-title">O que este conjunto representa</h4>
+        ${combined}
+        ${shared}
+        <p class="spiritual-scope">${data.modeCoverage} de ${data.individual.length} fichas selecionadas têm registro relacionado a ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}. Estas são atribuições culturais e espirituais cadastradas; podem variar entre comunidades e não garantem resultado. Esta leitura não traz modo de preparo, ingestão, aplicação ou queima.</p>
+      </section>
+      <h4 class="individual-title">O que cada erva representa</h4>
+      <div class="compare-summary">${cards}</div>`;
   })
   .catch(() => {
-    result.innerHTML = '<p style="color:#f87171">Erro ao comparar itens.</p>';
+    result.innerHTML = '<p class="compare-error">Não foi possível organizar a leitura. Tente novamente.</p>';
   });
 }
 
