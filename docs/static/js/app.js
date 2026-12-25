@@ -400,20 +400,20 @@ function compareSelectedItems() {
   .then(data => {
     if (data.error) { result.innerHTML = `<p class="compare-error">${escHtml(data.error)}</p>`; return; }
 
+    const typeName = data.ritualLabel.toLocaleLowerCase('pt-BR');
     const combined = data.allAssociations.length
-      ? `<p>As fichas deste conjunto reúnem: <strong>${escHtml(data.allAssociations.join(', '))}</strong>.</p>`
-      : '<p>As fichas selecionadas ainda não têm associações espirituais cadastradas em comum no acervo.</p>';
+      ? `<p>Pelas atribuições espirituais registradas para ${escHtml(typeName)}, este conjunto reúne: <strong>${escHtml(data.allAssociations.join(', '))}</strong>.</p>`
+      : data.ritualType === 'defumacao'
+        ? `<p>O acervo registra defumação em ${data.modeCoverage} de ${data.individual.length} fichas. Ainda não há uma finalidade espiritual conjunta cadastrada para esta seleção; veja abaixo a associação de cada erva.</p>`
+        : `<p>O acervo ainda não registra associações de ${escHtml(typeName)} para esta seleção. As atribuições espirituais individuais estão listadas abaixo.</p>`;
     const shared = data.sharedAssociations.length
-      ? `<p><strong>Registradas em todas as fichas:</strong> ${escHtml(data.sharedAssociations.join(', '))}.</p>`
-      : '<p><strong>Em comum:</strong> não há uma associação específica registrada em todas as fichas selecionadas.</p>';
+      ? `<p><strong>Em comum entre todas:</strong> ${escHtml(data.sharedAssociations.join(', '))}.</p>`
+      : '<p><strong>Em comum entre todas:</strong> nenhuma associação específica está registrada em todas as fichas selecionadas.</p>';
 
     const cards = data.individual.map(item => {
       const modeRecords = item.ritualRecords.length
         ? escHtml(item.ritualRecords.join(', '))
         : 'Sem registro para este tipo no acervo.';
-      const associations = item.associations.length
-        ? escHtml(item.associations.join(', '))
-        : 'Sem associação espiritual individual cadastrada.';
       const spiritual = item.spiritual
         ? escHtml(item.spiritual)
         : 'Não há descrição espiritual individual registrada nesta ficha.';
@@ -426,7 +426,6 @@ function compareSelectedItems() {
           <div class="compare-card-details">
             <p><strong>Registro de ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}:</strong> ${modeRecords}</p>
             <p><strong>Significado espiritual:</strong> ${spiritual}</p>
-            <p><strong>Associações no acervo:</strong> ${associations}</p>
           </div>
         </article>`;
     }).join('');
@@ -440,7 +439,7 @@ function compareSelectedItems() {
         <p class="spiritual-scope">${data.modeCoverage} de ${data.individual.length} fichas selecionadas têm registro relacionado a ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}. Estas são atribuições culturais e espirituais cadastradas; podem variar entre comunidades e não garantem resultado. Esta leitura não traz modo de preparo, ingestão, aplicação ou queima.</p>
       </section>
       <h4 class="individual-title">O que cada erva representa</h4>
-      <div class="compare-summary">${cards}</div>`;
+      <div class="compare-summary compare-spiritual-list">${cards}</div>`;
   })
   .catch(() => {
     result.innerHTML = '<p class="compare-error">Não foi possível organizar a leitura. Tente novamente.</p>';
