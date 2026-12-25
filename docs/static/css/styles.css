@@ -1048,3 +1048,6 @@ body { background:var(--paper); color:var(--ink); }
   .compare-type-select { width:100%; }
   .spiritual-summary { padding:.85rem; }
 }
+
+.compare-spiritual-list { grid-template-columns:minmax(0,1fr); }
+.compare-spiritual-list .compare-card { border-left:2px solid rgba(201,168,76,.28); }
