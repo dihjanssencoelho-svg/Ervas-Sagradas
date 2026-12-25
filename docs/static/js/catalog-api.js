@@ -84,16 +84,47 @@ async function catalogRequest(path, options) {
   updateCatalogStats(rows);
   let data;
   if (url.pathname === '/api/comparar') {
-    const { ids } = JSON.parse(options.body);
+    const { ids, ritualType = 'banho' } = JSON.parse(options.body);
     const uniqueIds = [...new Set(ids)];
     const herbs = uniqueIds.map(id => rows.find(row => row.id === id)).filter(Boolean);
-    if (herbs.length !== uniqueIds.length || herbs.length < 2 || herbs.length > 3) {
-      return { json: async () => ({ error: 'Selecione duas ou três fichas válidas.' }) };
+    if (herbs.length !== uniqueIds.length || herbs.length < 2 || herbs.length > 7) {
+      return { json: async () => ({ error: 'Selecione de duas a sete fichas válidas.' }) };
     }
-    const pairs = herbs.flatMap((a, index) => herbs.slice(index + 1).map(b => ({
-      a: a.name, b: b.name, reason: compareRecords(a, b)
-    })));
-    data = { herbs, pairs };
+    if (!['banho', 'cha', 'defumacao'].includes(ritualType)) {
+      return { json: async () => ({ error: 'Escolha banho, chá ou defumação.' }) };
+    }
+    const ritualLabels = { banho:'Banho', cha:'Chá', defumacao:'Defumação' };
+    const usesFor = herb => {
+      if (ritualType === 'banho') return herb.bath_uses || [];
+      if (ritualType === 'cha') return herb.tea_uses || [];
+      return herb.can_fumigate ? ['Registro cultural de defumação presente'] : [];
+    };
+    const allAssociations = [...new Map(
+      herbs.flatMap(herb => herb.recommended || [])
+        .filter(Boolean)
+        .map(item => [normalizeCatalog(item), item])
+    ).values()];
+    const sharedAssociations = (herbs[0].recommended || []).filter(item =>
+      item && herbs.slice(1).every(herb =>
+        (herb.recommended || []).some(other => normalizeCatalog(other) === normalizeCatalog(item))
+      )
+    );
+    const individual = herbs.map(herb => ({
+      id: herb.id,
+      name: herb.name,
+      spiritual: herb.spiritual || '',
+      associations: herb.recommended || [],
+      ritualRecords: usesFor(herb)
+    }));
+    data = {
+      herbs,
+      ritualType,
+      ritualLabel: ritualLabels[ritualType],
+      allAssociations,
+      sharedAssociations,
+      individual,
+      modeCoverage: individual.filter(item => item.ritualRecords.length).length
+    };
   } else if (url.pathname.startsWith('/api/ervas/')) {
     const requested = rows.find(row => row.id === Number(url.pathname.split('/').pop()));
     data = requested?.canonical_id ? rows.find(row => row.id === requested.canonical_id) : requested;
