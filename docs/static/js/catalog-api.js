@@ -99,21 +99,20 @@ async function catalogRequest(path, options) {
       if (ritualType === 'cha') return herb.tea_uses || [];
       return herb.can_fumigate ? ['Registro cultural de defumação presente'] : [];
     };
+    const modeUses = ritualType === 'defumacao' ? [] : herbs.flatMap(usesFor);
     const allAssociations = [...new Map(
-      herbs.flatMap(herb => herb.recommended || [])
-        .filter(Boolean)
-        .map(item => [normalizeCatalog(item), item])
+      modeUses.filter(Boolean).map(item => [normalizeCatalog(item), item])
     ).values()];
-    const sharedAssociations = (herbs[0].recommended || []).filter(item =>
+    const firstUses = ritualType === 'defumacao' ? [] : usesFor(herbs[0]);
+    const sharedAssociations = firstUses.filter(item =>
       item && herbs.slice(1).every(herb =>
-        (herb.recommended || []).some(other => normalizeCatalog(other) === normalizeCatalog(item))
+        usesFor(herb).some(other => normalizeCatalog(other) === normalizeCatalog(item))
       )
     );
     const individual = herbs.map(herb => ({
       id: herb.id,
       name: herb.name,
       spiritual: herb.spiritual || '',
-      associations: herb.recommended || [],
       ritualRecords: usesFor(herb)
     }));
     data = {
