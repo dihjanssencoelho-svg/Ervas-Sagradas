@@ -113,6 +113,8 @@ async function catalogRequest(path, options) {
       id: herb.id,
       name: herb.name,
       spiritual: herb.spiritual || '',
+      cultureReviewStatus: herb.culture_review_status || 'pending_source',
+      cultureSourceUrl: herb.culture_source_url || '',
       ritualRecords: usesFor(herb)
     }));
     data = {
@@ -132,7 +134,11 @@ async function catalogRequest(path, options) {
     const term = normalizeCatalog(url.searchParams.get('q'));
     const filterOrixa = url.searchParams.get('orixa');
     const collection = catalogCollections[url.searchParams.get('colecao')];
+    const reviewFilter = url.searchParams.get('review');
+    const detailFilter = url.searchParams.get('detail') === '1';
     data = rows.filter(row => !row.canonical_id
+      && (!reviewFilter || row.culture_review_status === reviewFilter)
+      && (!detailFilter || Boolean(row.img_detail_url || row.img_leaf_url))
       && (!filterOrixa || row.orixas.includes(filterOrixa))
       && (!collection?.categories || collection.categories.includes(row.cat))
       && (!collection?.hasOrixas || row.orixas.length)
