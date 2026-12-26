@@ -669,10 +669,14 @@ function badgeSection(title, items) {
   </div></div>`;
 }
 function compatSection(compat, incompat) {
-  return `<div class="modal-section"><h3>🌿 Compatibilidades</h3><div class="compat-list">
-    ${(compat||[]).map(i=>`<span class="compat-chip">✅ ${escHtml(i)}</span>`).join('')}
-    ${(incompat||[]).map(i=>`<span class="compat-chip incompat-chip">❌ ${escHtml(i)}</span>`).join('')}
-  </div></div>`;
+  const notes = [
+    ...(compat || []).map(item => `<span class="compat-chip">Afinidade anotada: ${escHtml(item)}</span>`),
+    ...(incompat || []).map(item => `<span class="compat-chip incompat-chip">Divergência anotada: ${escHtml(item)}</span>`)
+  ];
+  return `<div class="modal-section"><h3>Anotações antigas de combinação</h3>
+    <p>Estas notas não identificam uma fonte comunitária específica e ainda não confirmam compatibilidade ou incompatibilidade.</p>
+    ${notes.length ? `<div class="compat-list">${notes.join('')}</div>` : ''}
+  </div>`;
 }
 
 // ── Utilitário ─────────────────────────────────────────────────
