@@ -45,4 +45,32 @@ SET culture_review_status='no_attribution',
     "desc"='Sem atribuição cultural específica documentada nas fontes consultadas. Usos podem variar entre comunidades; esta ficha não presume uma prática ritual.'
 WHERE culture_review_status='pending_source';
 
+-- Keep the public ritual-mode badges aligned with the source audit.
+UPDATE ervas_catalogo.ervas
+SET recommended=CASE id
+  WHEN 4 THEN '["banho"]'
+  WHEN 8 THEN '[]'
+  WHEN 9 THEN '["banho"]'
+  WHEN 17 THEN '["defumacao"]'
+  WHEN 19 THEN '["cha"]'
+  WHEN 21 THEN '["banho","cha","defumacao"]'
+  WHEN 37 THEN '["banho","cha"]'
+  WHEN 58 THEN '["banho"]'
+  WHEN 59 THEN '["banho","cha"]'
+  WHEN 89 THEN '[]'
+  WHEN 94 THEN '["banho"]'
+  WHEN 126 THEN '["banho"]'
+  WHEN 144 THEN '["cha","defumacao"]'
+  WHEN 152 THEN '["banho","cha"]'
+  WHEN 16 THEN '["banho"]'
+  WHEN 46 THEN '["banho"]'
+  WHEN 11 THEN '["banho"]'
+END
+WHERE culture_review_status='documented_local'
+  AND id IN (4,8,9,17,19,21,37,58,59,89,94,126,144,152,16,46,11);
+
+UPDATE ervas_catalogo.ervas
+SET recommended='[]'
+WHERE culture_review_status='no_attribution';
+
 COMMIT;
