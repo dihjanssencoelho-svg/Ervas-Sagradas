@@ -36,7 +36,7 @@ for (const [name, caption] of Object.entries(fields)) {
   const input = document.createElement(options[name] ? 'select' : longFields.has(name) || listFields.includes(name) ? 'textarea' : 'input');
   input.name = name;
   if (options[name]) {
-    for (const value of ['', ...options[name]]) input.add(new Option(value || 'Sem classificação', value));
+    for (const value of ['', ...options[name]]) input.add(new Option(value ? (name === 'culture_review_status' ? statusLabels[value] : value) : 'Sem classificação', value));
   } else if (name === 'can_fumigate' || name === 'is_brazil_native') input.type = 'checkbox';
   else if (['img_url','culture_source_url','img_detail_url'].includes(name)) input.type = 'url';
   if (name === 'name') { input.required = true; input.maxLength = 120; }
