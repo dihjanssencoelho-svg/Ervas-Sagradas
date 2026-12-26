@@ -1051,3 +1051,12 @@ body { background:var(--paper); color:var(--ink); }
 
 .compare-spiritual-list { grid-template-columns:minmax(0,1fr); }
 .compare-spiritual-list .compare-card { border-left:2px solid rgba(201,168,76,.28); }
+
+.compare-actions { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
+.compatibility-summary { padding:.75rem .85rem; margin:.65rem 0; border:1px solid rgba(201,168,76,.22); border-radius:var(--radius-sm); background:rgba(201,168,76,.05); }
+.compatibility-summary strong { color:var(--accent); display:block; margin-bottom:.25rem; }
+.compatibility-summary p { margin:.25rem 0 0; }
+@media (max-width:600px) {
+  .compare-actions { display:grid; grid-template-columns:1fr; }
+  .compare-actions .action-btn { width:100%; }
+}
