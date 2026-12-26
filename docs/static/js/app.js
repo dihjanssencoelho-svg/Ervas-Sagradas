@@ -367,12 +367,19 @@ function toggleHerbSelection(id, herbs) {
 
 function setupCompare() {
   const btn = document.getElementById('compare-button');
+  const clearBtn = document.getElementById('clear-compare-selection');
   if (btn) btn.addEventListener('click', compareSelectedItems);
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    selectedHerbIds.clear();
+    document.getElementById('compare-result')?.replaceChildren();
+    renderHerbs(loadedHerbs);
+  });
 }
 
 function updateComparePanel(herbs) {
   const container = document.getElementById('compare-selected-items');
   const btn       = document.getElementById('compare-button');
+  const clearBtn  = document.getElementById('clear-compare-selection');
   const selected  = [...selectedHerbIds].map(id => herbs.find(h => h.id === id)).filter(Boolean);
 
   if (container) {
@@ -381,6 +388,7 @@ function updateComparePanel(herbs) {
       : '<span class="compare-placeholder">Selecione de 2 a 7 ervas para ver a leitura.</span>';
   }
   if (btn) btn.disabled = selected.length < 2;
+  if (clearBtn) clearBtn.disabled = selected.length === 0;
 }
 
 function spiritualMeaning(value) {
@@ -418,6 +426,11 @@ function compareSelectedItems() {
     const shared = data.sharedAssociations.length
       ? `<p><strong>Em comum entre todas:</strong> ${escHtml(data.sharedAssociations.join(', '))}.</p>`
       : '<p><strong>Em comum entre todas:</strong> nenhuma associação específica está registrada em todas as fichas selecionadas.</p>';
+    const compatibility = data.modeCoverage < data.individual.length
+      ? `<section class="compatibility-summary" aria-label="Compatibilidade cultural"><strong>Compatibilidade cultural: não foi possível confirmar.</strong><p>${data.individual.length - data.modeCoverage} ficha(s) não têm registro para ${escHtml(typeName)}. A falta de registro não significa incompatibilidade.</p></section>`
+      : data.sharedAssociations.length
+        ? `<section class="compatibility-summary" aria-label="Compatibilidade cultural"><strong>Afinidade de finalidade registrada no acervo.</strong><p>As fichas compartilham ${escHtml(data.sharedAssociations.join(', '))}. Isso indica uma afinidade temática cultural registrada, não uma validação universal da combinação nem segurança de uso.</p></section>`
+        : '<section class="compatibility-summary" aria-label="Compatibilidade cultural"><strong>Compatibilidade cultural não confirmada.</strong><p>As fichas não compartilham uma finalidade específica registrada para este tipo. Isso não prova incompatibilidade; a referência depende da comunidade e da tradição consultadas.</p></section>';
 
     const cards = data.individual.map(item => {
       const modeRecords = item.ritualRecords.length
@@ -431,7 +444,7 @@ function compareSelectedItems() {
         <article class="compare-card">
           <div class="compare-card-header">
             <span class="compare-herb-mark" aria-hidden="true">❧</span>
-            <div><strong>${escHtml(item.name)}</strong><small>Associação individual registrada</small></div>
+            <div><strong>${escHtml(item.name)}</strong><small>Atribuição cultural do acervo; pode variar entre comunidades</small></div>
           </div>
           <div class="compare-card-details">
             <p><strong>Registro de ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}:</strong> ${modeRecords}</p>
@@ -446,7 +459,8 @@ function compareSelectedItems() {
         <h4 id="spiritual-summary-title">O que este conjunto representa</h4>
         ${combined}
         ${shared}
-        <p class="spiritual-scope">${data.modeCoverage} de ${data.individual.length} fichas selecionadas têm registro relacionado a ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}. Estas são atribuições culturais e espirituais cadastradas; podem variar entre comunidades e não garantem resultado. Esta leitura não traz modo de preparo, ingestão, aplicação ou queima.</p>
+        ${compatibility}
+        <p class="spiritual-scope">${data.modeCoverage} de ${data.individual.length} fichas selecionadas têm registro relacionado a ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}. A leitura reúne atribuições culturais; não confirma uma prática universal, segurança, eficácia medicinal nem modo de preparo, ingestão, aplicação ou queima. Confirme práticas com a liderança da sua comunidade.</p>
       </section>
       <h4 class="individual-title">O que cada erva representa</h4>
       <div class="compare-summary compare-spiritual-list">${cards}</div>`;
