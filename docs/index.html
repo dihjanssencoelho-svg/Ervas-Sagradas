@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=atlas5">
+  <link rel="stylesheet" href="./static/css/styles.css?v=atlas6">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -108,6 +108,8 @@
       <label class="filter-group"><span>Elemento atribuído no registro</span><select id="filter-elem"><option value="">Todos</option><option value="fogo">Fogo</option><option value="água">Água</option><option value="terra">Terra</option><option value="ar">Ar</option></select></label>
       <label class="filter-group"><span>Parte ou categoria</span><select id="filter-cat"><option value="">Todas</option><option value="erva">Erva</option><option value="folha">Folha</option><option value="flor">Flor</option><option value="raiz">Raiz</option><option value="casca">Casca</option><option value="resina">Resina</option><option value="semente">Semente</option><option value="fruto">Fruto</option><option value="liquido">Líquido / hidrolato</option></select></label>
       <label class="filter-group"><span>Orixá registrado</span><select id="filter-orixa"><option value="">Todos</option></select></label>
+      <label class="filter-group"><span>Situação da fonte cultural</span><select id="filter-review"><option value="">Todas</option><option value="documented_local">Fonte local registrada</option><option value="pending_source">Fonte pendente</option><option value="no_attribution">Sem atribuição documentada</option></select></label>
+      <label class="filter-check"><input id="filter-detail" type="checkbox" value="1"><span>Com foto complementar (folha, flor ou fruto)</span></label>
       <div class="filter-actions">
         <p id="active-collection" hidden></p>
         <button id="clear-filters" class="action-btn" type="button">Limpar filtros</button>
@@ -179,7 +181,7 @@
 
   </div>
   <script src="./static/js/theme.js?v=4"></script>
-  <script src="./static/js/catalog-api.js?v=passo7"></script>
-  <script src="./static/js/app.js?v=passo20"></script>
+  <script src="./static/js/catalog-api.js?v=passo8"></script>
+  <script src="./static/js/app.js?v=passo21"></script>
 </body>
 </html>
