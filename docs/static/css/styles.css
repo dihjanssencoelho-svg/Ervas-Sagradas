@@ -1060,3 +1060,39 @@ body { background:var(--paper); color:var(--ink); }
   .compare-actions { display:grid; grid-template-columns:1fr; }
   .compare-actions .action-btn { width:100%; }
 }
+
+
+/* Revisão cultural, filtros e leitura compartilhável */
+.filter-check {
+  display:flex; align-items:center; gap:.65rem; min-height:44px;
+  padding:.7rem .9rem; border:1px solid rgba(128,150,125,.28);
+  border-radius:var(--radius-sm); background:var(--surface);
+}
+.filter-check input { width:1.1rem; height:1.1rem; accent-color:var(--verde-medio); }
+.review-status-tag { white-space:normal; }
+.status-pending_source { border-color:rgba(201,168,76,.55); }
+.status-documented_local { border-color:rgba(96,170,113,.55); }
+.status-no_attribution { border-color:rgba(128,150,125,.35); }
+.compare-tools { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; margin:1rem 0 0; }
+#compare-tool-status { color:var(--muted); font-size:.9rem; }
+#culture-review-list { display:grid; gap:.5rem; list-style:none; margin:.8rem 0 0; }
+#culture-review-list .suggestion-item { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+#culture-review-list a { color:var(--accent); }
+.review-batch-note { color:var(--muted); }
+.modal-photo figcaption { display:grid; gap:.2rem; }
+.modal-photo-credit { overflow-wrap:anywhere; }
+@media print {
+  body.print-comparison { background:#fff !important; color:#111 !important; }
+  body.print-comparison * { visibility:hidden !important; }
+  body.print-comparison #compare-result,
+  body.print-comparison #compare-result * { visibility:visible !important; }
+  body.print-comparison #compare-result {
+    position:absolute !important; inset:0 auto auto 0 !important;
+    width:100% !important; padding:1rem !important; background:#fff !important;
+    color:#111 !important; box-shadow:none !important;
+  }
+  body.print-comparison .compare-tools { display:none !important; }
+  body.print-comparison a { color:#111 !important; text-decoration:underline !important; }
+  body.print-comparison .compare-card,
+  body.print-comparison .spiritual-summary { break-inside:avoid; color:#111 !important; background:#fff !important; }
+}
