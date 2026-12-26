@@ -88,4 +88,10 @@ SET can_fumigate=CASE WHEN id IN (21,144) THEN 1 ELSE 0 END,
 WHERE culture_review_status='documented_local'
   AND id IN (4,8,9,17,19,21,37,58,59,89,94,126,144,152,16,46,11);
 
+UPDATE ervas_catalogo.ervas
+SET temp=NULL,
+    elem=NULL,
+    colors='[]'
+WHERE culture_review_status='no_attribution';
+
 COMMIT;
