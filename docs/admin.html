@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=passo4">
+  <link rel="stylesheet" href="./static/css/styles.css?v=atlas6">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -56,6 +56,12 @@
       <p>Revise os dados e aplique alterações na ficha antes de marcar uma sugestão como aplicada.</p>
       <ul id="suggestion-list"></ul>
     </section>
+    <section class="suggestion-review" aria-labelledby="culture-review-title">
+      <h2 id="culture-review-title">Revisão cultural por lotes</h2>
+      <p>Abra uma ficha, confira a atribuição e a referência comunitária e atualize a situação da revisão. “Fonte pendente” não significa que a atribuição seja falsa.</p>
+      <label>Filtrar fichas<select id="culture-review-filter"><option value="pending_source">Fonte cultural pendente</option><option value="documented_local">Fonte local registrada</option><option value="no_attribution">Sem atribuição documentada</option><option value="">Todas</option></select></label>
+      <ul id="culture-review-list"></ul>
+    </section>
     <div class="form-actions">
       <button class="action-btn" type="button" id="new-herb">Nova ficha</button>
       <button class="action-btn" type="button" id="sign-out">Sair</button>
@@ -72,7 +78,7 @@
 </main>
   </div>
   <script src="./static/js/theme.js?v=4"></script>
-  <script src="./static/js/catalog-api.js?v=passo4"></script>
-  <script src="./static/js/admin.js?v=passo4"></script>
+  <script src="./static/js/catalog-api.js?v=passo8"></script>
+  <script src="./static/js/admin.js?v=passo5"></script>
 </body>
 </html>
