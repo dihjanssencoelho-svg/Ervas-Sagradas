@@ -265,7 +265,9 @@ function fetchHerbs() {
         if (['banho','cha','defumacao'].includes(ritualType)) document.getElementById('compare-type').value = ritualType;
         restoredSelection = true;
       }
+      const restoreSharedReading = !restoredSelection && new URL(location.href).searchParams.has('itens');
       renderHerbs(herbs);
+      if (restoreSharedReading && selectedHerbIds.size >= 2) compareSelectedItems();
     })
     .catch(() => {
       if (version !== requestVersion) return;
@@ -406,7 +408,7 @@ function updateComparePanel(herbs) {
   if (container) {
     container.innerHTML = selected.length
       ? selected.map(h => `<span class="compare-chip">✅ ${escHtml(h.name)}</span>`).join('')
-      : '<span class="compare-placeholder">Selecione de 2 a 7 ervas para ver a leitura.</span>';
+      : '<span class="compare-placeholder">Selecione de 2 a 7 itens para ver a leitura.</span>';
   }
   if (btn) btn.disabled = selected.length < 2;
   if (clearBtn) clearBtn.disabled = selected.length === 0;
@@ -489,7 +491,7 @@ function compareSelectedItems() {
         ${compatibility}
         <p class="spiritual-scope">${data.modeCoverage} de ${data.individual.length} fichas selecionadas têm registro relacionado a ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}. A leitura reúne atribuições culturais; não confirma uma prática universal, segurança, eficácia medicinal nem modo de preparo, ingestão, aplicação ou queima. Confirme práticas com a liderança da sua comunidade.</p>
       </section>
-      <h4 class="individual-title">O que cada erva representa</h4>
+      <h4 class="individual-title">O que cada item representa</h4>
       <div class="compare-summary compare-spiritual-list">${cards}</div>
       <div class="compare-tools"><button class="action-btn" type="button" id="share-comparison">Copiar link desta leitura</button><button class="action-btn" type="button" id="print-comparison">Imprimir leitura</button><span id="compare-tool-status" role="status" aria-live="polite"></span></div>`;
     document.getElementById('share-comparison')?.addEventListener('click', async () => {
