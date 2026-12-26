@@ -106,11 +106,12 @@ let lastFocusedCard  = null;
 let lastFocusedCardId = null;
 let fetchTimer       = null;
 let loadedHerbs = [];
-const catalogFilters = { q:'search', temp:'filter-temp', elem:'filter-elem', cat:'filter-cat', orixa:'filter-orixa' };
+const catalogFilters = { q:'search', temp:'filter-temp', elem:'filter-elem', cat:'filter-cat', orixa:'filter-orixa', review:'filter-review', detail:'filter-detail' };
 let collection = '';
 let visibleLimit = 24;
 let requestVersion = 0;
 let filterOrixa = '';
+let restoredSelection = false;
 
 // ── Init ───────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
@@ -149,7 +150,10 @@ function setupFilters() {
   filterOrixa = params.get('orixa') || '';
   for (const [key, id] of Object.entries(catalogFilters)) {
     const field = document.getElementById(id);
-    if (key !== 'orixa') field.value = params.get(key) || '';
+    if (key !== 'orixa') {
+      if (field.type === 'checkbox') field.checked = params.get(key) === '1';
+      else field.value = params.get(key) || '';
+    }
     field.addEventListener('input', debounceFilter);
     field.addEventListener('change', debounceFilter);
   }
@@ -169,7 +173,11 @@ function setupFilters() {
 
 function setupCatalogNavigation() {
   document.getElementById('clear-filters').addEventListener('click', () => {
-    for (const id of Object.values(catalogFilters)) document.getElementById(id).value = '';
+    for (const id of Object.values(catalogFilters)) {
+      const field = document.getElementById(id);
+      if (field.type === 'checkbox') field.checked = false;
+      else field.value = '';
+    }
     filterOrixa = '';
     collection = '';
     applyFilters();
@@ -229,7 +237,7 @@ function fetchHerbs() {
   const params = new URLSearchParams();
   for (const [key, id] of Object.entries(catalogFilters)) {
     const field = document.getElementById(id);
-    const value = key === 'orixa' && field.options.length === 1 ? filterOrixa : field.value.trim();
+    const value = key === 'orixa' && field.options.length === 1 ? filterOrixa : field.type === 'checkbox' ? (field.checked ? '1' : '') : field.value.trim();
     if (value) params.set(key, value);
   }
   if (collection) params.set('colecao', collection);
@@ -249,6 +257,14 @@ function fetchHerbs() {
     .then(herbs => {
       if (version !== requestVersion) return;
       loadedHerbs = herbs;
+      if (!restoredSelection) {
+        const url = new URL(location.href);
+        const ids = (url.searchParams.get('itens') || '').split(',').map(Number).filter(Number.isInteger);
+        selectedHerbIds = new Set(ids.filter(id => herbs.some(herb => herb.id === id)).slice(0, 7));
+        const ritualType = url.searchParams.get('tipo');
+        if (['banho','cha','defumacao'].includes(ritualType)) document.getElementById('compare-type').value = ritualType;
+        restoredSelection = true;
+      }
       renderHerbs(herbs);
     })
     .catch(() => {
@@ -318,7 +334,9 @@ function herbCardHTML(h) {
   const bathTags = h.bath_uses?.length ? '<span class="tag">Registro cultural: banho</span>' : '';
   const teaTag = h.tea_uses?.length ? '<span class="tag cha">Registro cultural: chá</span>' : '';
   const fumTag = h.can_fumigate ? '<span class="tag fumigar">Registro cultural: defumação</span>' : '';
-  const leafTag = h.img_leaf_url ? '<span class="tag botanical-pair-tag">Inclui detalhe da folha</span>' : '';
+  const leafTag = h.img_leaf_url || h.img_detail_url ? '<span class="tag botanical-pair-tag">Inclui foto complementar</span>' : '';
+  const reviewLabel = ({documented_local:'Fonte cultural local registrada',pending_source:'Fonte cultural pendente',no_attribution:'Sem atribuição documentada'})[h.culture_review_status] || 'Revisão cultural pendente';
+  const reviewTag = `<span class="tag review-status-tag status-${escHtml(h.culture_review_status || 'pending_source')}">${reviewLabel}</span>`;
   const orixas   = (h.orixas||[]).map(o =>
     `<span class="orixa-dot" style="background:${ORIXA_COLORS[o]||'#5a8a68'}" title="${escHtml(o)}"></span>`
   ).join('');
@@ -340,7 +358,7 @@ function herbCardHTML(h) {
       ${h.sci ? `<div class="card-sci">${escHtml(h.sci)}</div>` : ''}
       ${h.aliases?.length ? `<div class="card-aliases">Também conhecida como: ${escHtml(h.aliases.join(', '))}</div>` : ''}
       <div class="card-desc">${escHtml(h.desc||'')}</div>
-      <div class="card-tags">${bathTags}${teaTag}${fumTag}${leafTag}</div>
+      <div class="card-tags">${bathTags}${teaTag}${fumTag}${leafTag}${reviewTag}</div>
       ${selCtrl}
     </div>
     <div class="card-footer">
@@ -356,6 +374,8 @@ function herbCardHTML(h) {
 
 // ── Seleção e comparação ────────────────────────────────────────
 function toggleHerbSelection(id, herbs) {
+  document.getElementById('compare-result')?.replaceChildren();
+  const url = new URL(location.href); url.searchParams.delete('itens'); url.searchParams.delete('tipo'); history.replaceState(null, '', url);
   if (selectedHerbIds.has(id)) {
     selectedHerbIds.delete(id);
   } else {
@@ -371,6 +391,7 @@ function setupCompare() {
   if (btn) btn.addEventListener('click', compareSelectedItems);
   if (clearBtn) clearBtn.addEventListener('click', () => {
     selectedHerbIds.clear();
+    const url = new URL(location.href); url.searchParams.delete('itens'); url.searchParams.delete('tipo'); history.replaceState(null, '', url);
     document.getElementById('compare-result')?.replaceChildren();
     renderHerbs(loadedHerbs);
   });
@@ -407,6 +428,7 @@ function compareSelectedItems() {
   if (!result || ids.length < 2 || ids.length > 7) return;
 
   result.innerHTML = '<p class="compare-loading">Organizando as associações espirituais registradas…</p>';
+  const shareUrl = new URL(location.href); shareUrl.searchParams.set('itens', ids.join(',')); shareUrl.searchParams.set('tipo', ritualType); history.replaceState(null, '', shareUrl);
 
   catalogRequest('/api/comparar', {
     method:'POST',
@@ -440,6 +462,10 @@ function compareSelectedItems() {
       const spiritual = meaning
         ? escHtml(meaning)
         : 'Sem significado espiritual específico revisado nesta ficha.';
+      const reviewText = ({documented_local:'Fonte cultural local registrada; não universal.',pending_source:'Fonte comunitária específica pendente.',no_attribution:'Sem atribuição específica documentada.'})[item.cultureReviewStatus] || 'Fonte comunitária específica pendente.';
+      const sourceLink = item.cultureSourceUrl && /^https:\/\//i.test(item.cultureSourceUrl)
+        ? `<p><strong>Referência cultural:</strong> <a href="${escHtml(item.cultureSourceUrl)}" target="_blank" rel="noopener noreferrer">Consultar fonte ↗</a></p>`
+        : `<p><strong>Referência cultural:</strong> ${reviewText}</p>`;
       return `
         <article class="compare-card">
           <div class="compare-card-header">
@@ -449,6 +475,7 @@ function compareSelectedItems() {
           <div class="compare-card-details">
             <p><strong>Registro de ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}:</strong> ${modeRecords}</p>
             <p><strong>Significado espiritual:</strong> ${spiritual}</p>
+            ${sourceLink}
           </div>
         </article>`;
     }).join('');
@@ -463,7 +490,21 @@ function compareSelectedItems() {
         <p class="spiritual-scope">${data.modeCoverage} de ${data.individual.length} fichas selecionadas têm registro relacionado a ${escHtml(data.ritualLabel.toLocaleLowerCase('pt-BR'))}. A leitura reúne atribuições culturais; não confirma uma prática universal, segurança, eficácia medicinal nem modo de preparo, ingestão, aplicação ou queima. Confirme práticas com a liderança da sua comunidade.</p>
       </section>
       <h4 class="individual-title">O que cada erva representa</h4>
-      <div class="compare-summary compare-spiritual-list">${cards}</div>`;
+      <div class="compare-summary compare-spiritual-list">${cards}</div>
+      <div class="compare-tools"><button class="action-btn" type="button" id="share-comparison">Copiar link desta leitura</button><button class="action-btn" type="button" id="print-comparison">Imprimir leitura</button><span id="compare-tool-status" role="status" aria-live="polite"></span></div>`;
+    document.getElementById('share-comparison')?.addEventListener('click', async () => {
+      const link = location.href;
+      const status = document.getElementById('compare-tool-status');
+      try {
+        if (navigator.share) await navigator.share({title:'Leitura do acervo Ervas Sagradas',url:link});
+        else { await navigator.clipboard.writeText(link); status.textContent='Link copiado.'; }
+      } catch (_) { status.textContent='Não foi possível compartilhar agora. Copie o endereço da página.'; }
+    });
+    document.getElementById('print-comparison')?.addEventListener('click', () => {
+      document.body.classList.add('print-comparison');
+      window.addEventListener('afterprint', () => document.body.classList.remove('print-comparison'), {once:true});
+      window.print();
+    });
   })
   .catch(() => {
     result.innerHTML = '<p class="compare-error">Não foi possível organizar a leitura. Tente novamente.</p>';
@@ -562,7 +603,7 @@ function renderModal(h) {
   const imgWrap = document.getElementById('modal-image');
   const mainSourceUrl = commonsFilePageUrl(h.img_url);
   const leafSourceUrl = commonsFilePageUrl(h.img_leaf_url);
-  imgWrap.classList.toggle('has-image-pair', Boolean(h.img_leaf_url));
+  imgWrap.classList.toggle('has-image-pair', Boolean(h.img_leaf_url || h.img_detail_url));
   const photoFigure = (imageUrl, sourceUrl, alt, label, credit) => `
     <figure class="modal-photo">
       <img src="${escHtml(imageUrl)}" alt="${escHtml(alt)}" decoding="async" loading="lazy"
@@ -578,6 +619,9 @@ function renderModal(h) {
   ));
   if (h.img_leaf_url) photos.push(photoFigure(
     h.img_leaf_url, leafSourceUrl, `${h.name} — detalhe da folha; ${h.sci||''}`, 'Detalhe da folha', h.img_leaf_credit
+  ));
+  if (h.img_detail_url) photos.push(photoFigure(
+    h.img_detail_url, commonsFilePageUrl(h.img_detail_url), `${h.name} — ${h.img_detail_label || 'detalhe botânico'}; ${h.sci||''}`, h.img_detail_label || 'Detalhe botânico', h.img_detail_credit
   ));
   imgWrap.innerHTML = photos.length
     ? photos.join('')
@@ -601,7 +645,10 @@ function renderModal(h) {
     + sectionHTML('Parte ou categoria', categoryLabel(h.cat) || 'Não registrada.')
     + (h.aliases?.length ? sectionHTML('Nomes relacionados nesta ficha', h.aliases.join(', ')) : '');
   let culture = h.desc ? sectionHTML('Descrição do registro', h.desc) : '';
-  if (h.spiritual) culture += sectionHTML('Atribuição cultural registrada (fonte comunitária específica pendente; pode variar)', h.spiritual);
+  if (h.spiritual) culture += sectionHTML('Atribuição cultural registrada (pode variar entre comunidades)', h.spiritual);
+  const reviewLabels = {documented_local:'Fonte cultural local registrada; não representa todas as comunidades.',pending_source:'Atribuição do acervo ainda sem fonte comunitária específica identificada.',no_attribution:'Nenhuma atribuição espiritual específica documentada nas referências consultadas.'};
+  culture += sectionHTML('Situação da revisão cultural', reviewLabels[h.culture_review_status] || reviewLabels.pending_source);
+  if (h.culture_source_url && /^https:\/\//i.test(h.culture_source_url)) culture += `<div class="modal-section"><h3>Referência cultural</h3><p><a href="${escHtml(h.culture_source_url)}" target="_blank" rel="noopener noreferrer">Abrir estudo ou fonte comunitária ↗</a></p><p>O contexto e os limites da fonte aparecem no texto da ficha.</p></div>`;
   if (h.bath_uses.length) culture += sectionHTML('Associações culturais relacionadas a banho (não são instrução ou recomendação)', h.bath_uses.join(', '));
   if (h.tea_uses.length) culture += sectionHTML('Associações culturais relacionadas a chá (não são recomendação de consumo)', h.tea_uses.join(', '));
   if (h.can_fumigate) culture += sectionHTML('Registro cultural de defumação', 'Atribuição do acervo. Esta ficha não descreve preparo nem recomenda queima ou inalação.');
