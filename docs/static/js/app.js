@@ -257,6 +257,7 @@ function fetchHerbs() {
     .then(herbs => {
       if (version !== requestVersion) return;
       loadedHerbs = herbs;
+      const restoreSharedReading = !restoredSelection && new URL(location.href).searchParams.has('itens');
       if (!restoredSelection) {
         const url = new URL(location.href);
         const ids = (url.searchParams.get('itens') || '').split(',').map(Number).filter(Number.isInteger);
@@ -265,7 +266,6 @@ function fetchHerbs() {
         if (['banho','cha','defumacao'].includes(ritualType)) document.getElementById('compare-type').value = ritualType;
         restoredSelection = true;
       }
-      const restoreSharedReading = !restoredSelection && new URL(location.href).searchParams.has('itens');
       renderHerbs(herbs);
       if (restoreSharedReading && selectedHerbIds.size >= 2) compareSelectedItems();
     })
