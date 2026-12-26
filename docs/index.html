@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/styles.css?v=atlas4">
+  <link rel="stylesheet" href="./static/css/styles.css?v=atlas5">
   <script>
     try {
       const t = localStorage.getItem('herbAppTheme');
@@ -115,15 +115,18 @@
       <p class="count-badge" aria-live="polite">Exibindo <strong id="showing-count">—</strong> itens</p>
     </div>
     <section id="compare-panel" class="compare-panel hidden">
-      <div class="section-header"><h3>Leitura espiritual do conjunto</h3><p>Selecione de 2 a 7 ervas para reunir as associações registradas no acervo e ver o significado individual de cada uma.</p></div>
+      <div class="section-header"><h3>Leitura espiritual do conjunto</h3><p>Selecione de 2 a 7 itens para reunir as atribuições registradas e ver o significado individual de cada um.</p></div>
       <label class="compare-type-label" for="compare-type">Tipo de registro</label>
       <select id="compare-type" class="compare-type-select">
         <option value="banho">Banho</option>
         <option value="cha">Chá</option>
         <option value="defumacao">Defumação</option>
       </select>
-      <div id="compare-selected-items" class="compare-selected-items"><span class="compare-placeholder">Selecione de 2 a 7 ervas para ver a leitura.</span></div>
-      <button id="compare-button" class="action-btn" type="button" disabled>Ver leitura espiritual</button>
+      <div id="compare-selected-items" class="compare-selected-items"><span class="compare-placeholder">Selecione de 2 a 7 itens do catálogo para ver a leitura.</span></div>
+      <div class="compare-actions">
+        <button id="compare-button" class="action-btn" type="button" disabled>Ver leitura espiritual</button>
+        <button id="clear-compare-selection" class="action-btn" type="button" disabled>Limpar seleção</button>
+      </div>
       <div id="compare-result" class="compare-result" aria-live="polite"></div>
     </section>
   </section>
@@ -176,7 +179,7 @@
 
   </div>
   <script src="./static/js/theme.js?v=4"></script>
-  <script src="./static/js/catalog-api.js?v=passo6"></script>
-  <script src="./static/js/app.js?v=passo18"></script>
+  <script src="./static/js/catalog-api.js?v=passo7"></script>
+  <script src="./static/js/app.js?v=passo19"></script>
 </body>
 </html>
