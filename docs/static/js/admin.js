@@ -12,15 +12,19 @@ const fields = {
   bath_uses:'Associações com banho', tea_uses:'Associações com chá', can_fumigate:'Defumação registrada',
   fumig:'Registro de defumação', orixas:'Orixás', colors:'Cores', compat:'Compatibilidades culturais',
   incompat:'Incompatibilidades culturais', preparo:'Observação histórica', img_url:'URL da foto',
-  recommended:'Tipos de associação', contraindications:'Limites e segurança', medical_sources:'Fontes',
+  recommended:'Tipos de associação', contraindications:'Limites e segurança', medical_sources:'Fontes botânicas e outras',
+  culture_review_status:'Situação da revisão cultural', culture_source_url:'URL da referência cultural',
+  img_detail_url:'URL da foto complementar', img_detail_label:'Legenda da foto complementar', img_detail_credit:'Crédito da foto complementar',
   aliases:'Nomes também registrados', is_brazil_native:'Espécie nativa do Brasil (fonte taxonômica)'
 };
 const options = {
   temp:['quente','fria','morna','neutra'],
   elem:['fogo','água','terra','ar'],
-  cat:['erva','folha','flor','raiz','casca','resina','semente','fruto','liquido']
+  cat:['erva','folha','flor','raiz','casca','resina','semente','fruto','liquido'],
+  culture_review_status:['pending_source','documented_local','no_attribution']
 };
 const longFields = new Set(['desc','spiritual','fumig','preparo','contraindications','medical_sources']);
+const statusLabels = {pending_source:'Fonte cultural pendente',documented_local:'Fonte local registrada',no_attribution:'Sem atribuição documentada'};
 let sessionToken;
 let sessionUserId;
 let records = [];
@@ -34,9 +38,9 @@ for (const [name, caption] of Object.entries(fields)) {
   if (options[name]) {
     for (const value of ['', ...options[name]]) input.add(new Option(value || 'Sem classificação', value));
   } else if (name === 'can_fumigate' || name === 'is_brazil_native') input.type = 'checkbox';
-  else if (name === 'img_url') input.type = 'url';
+  else if (['img_url','culture_source_url','img_detail_url'].includes(name)) input.type = 'url';
   if (name === 'name') { input.required = true; input.maxLength = 120; }
-  if (name === 'img_url') input.maxLength = 500;
+  if (['img_url','culture_source_url','img_detail_url'].includes(name)) input.maxLength = 1200;
   label.append(input);
   editorFields.append(label);
 }
@@ -74,6 +78,7 @@ async function refreshCatalog() {
   catalogLoad = null;
   records = await catalogRows();
   showList();
+  refreshCultureReview();
 }
 
 authForm.addEventListener('submit', async event => {
@@ -89,6 +94,7 @@ authForm.addEventListener('submit', async event => {
     sessionToken = session.access_token;
     sessionUserId = session.user.id;
     await refreshSuggestions();
+    await refreshCultureReview();
     authForm.hidden = true;
     adminCatalog.hidden = false;
     statusText.textContent = '';
@@ -113,6 +119,7 @@ document.getElementById('sign-out').addEventListener('click', async () => {
 
 document.getElementById('new-herb').addEventListener('click', () => showEditor());
 searchInput.addEventListener('input', showList);
+document.getElementById('culture-review-filter')?.addEventListener('change', refreshCultureReview);
 
 async function mutate(method, id, payload) {
   const data = await supabaseRequest('/rest/v1/ervas_fichas' + (id ? '?id=eq.' + id : ''), {
@@ -136,7 +143,7 @@ editor.addEventListener('submit', async event => {
     for (const name of Object.keys(fields)) {
       const input = editor.elements.namedItem(name);
       const value = input.value.trim();
-      if (name === 'img_url' && value && !value.startsWith('https://')) throw new Error('Use um endereço HTTPS para a foto.');
+      if (['img_url','culture_source_url','img_detail_url'].includes(name) && value && !value.startsWith('https://')) throw new Error('Use endereços HTTPS para fontes e fotos.');
       if (name === 'aliases') payload[name] = value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
       else if (name === 'can_fumigate') payload[name] = input.checked ? 1 : 0;
       else if (name === 'is_brazil_native') payload[name] = input.checked;
@@ -144,6 +151,7 @@ editor.addEventListener('submit', async event => {
       else payload[name] = value || null;
     }
     if (!payload.name) throw new Error('Informe o nome da ficha.');
+    if (payload.culture_review_status === 'documented_local' && !payload.culture_source_url) throw new Error('Inclua a referência cultural antes de marcar a fonte local como registrada.');
     if (!currentId) payload.is_custom = 1;
     await mutate(currentId ? 'PATCH' : 'POST', currentId, payload);
   } catch (error) {
@@ -224,5 +232,38 @@ async function refreshSuggestions() {
     }
     item.append(actions);
     suggestionList.append(item);
+  }
+}
+
+async function refreshCultureReview() {
+  const reviewList = document.getElementById('culture-review-list');
+  const filter = document.getElementById('culture-review-filter')?.value || '';
+  if (!reviewList) return;
+  const items = records.filter(row => !row.canonical_id && (!filter || row.culture_review_status === filter));
+  reviewList.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement('li');
+    empty.textContent = 'Nenhuma ficha nesta situação.';
+    reviewList.append(empty);
+    return;
+  }
+  for (const row of items) {
+    const item = document.createElement('li');
+    item.className = 'suggestion-item';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action-btn';
+    button.textContent = (row.name || 'Ficha') + ' · ' + (statusLabels[row.culture_review_status] || 'Fonte cultural pendente');
+    button.addEventListener('click', () => showEditor(row));
+    item.append(button);
+    if (row.culture_source_url) {
+      const link = document.createElement('a');
+      link.href = row.culture_source_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Abrir referência cultural ↗';
+      item.append(link);
+    }
+    reviewList.append(item);
   }
 }
